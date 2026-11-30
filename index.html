@@ -174,7 +174,7 @@ td{padding:12px 10px}
 </div>
 <script>
 /* === الصق هنا إعدادات Firebase الخاصة بك / Collez ici votre config Firebase === */
-window.FB_CONFIG={apiKey:"AIzaSyAQ_rvxQqMxvZmftoybBJevKPEFWe1p7RU",authDomain:"wadifa-8b72a.firebaseapp.com",projectId:"wadifa-8b72a",storageBucket:"wadifa-8b72a.firebasestorage.app",messagingSenderId:"607158484858",appId:"1:607158484858:web:5ff90b088a69a1f077a0c3"};
+window.FB_CONFIG={apiKey:"AIzaSyC3EkPSF7i7gxdMR0e1VaRyeHDfH1TaSFo",authDomain:"wadifa-dz-687e6.firebaseapp.com",projectId:"wadifa-dz-687e6",storageBucket:"wadifa-dz-687e6.firebasestorage.app",messagingSenderId:"722223765003",appId:"1:722223765003:web:9bf5642a9416c57886d90e"};
 </script>
 <script>
 const PRICE=300, DOW_OFF=[5,6];
@@ -271,7 +271,7 @@ function vTeam(){return `<h2>${t('team_h')}</h2><p class="hint">${t('team_p')}</
 <div class="fields">
 <div><label>${t('name')}<input id="f_name"></label></div><div><label>${t('role')}<input id="f_role"></label></div>
 <div><label>${t('gross')}<input id="f_gross" type="number" min="0" step="500"></label></div>
-<div><label>${t('prime')}<input id="f_prime" type="number" min="0" step="500"></label></div><div><label>${t('indem')}<input id="f_indem" type="number" min="0" step="500"></label></div><div><label>${t('rib')}<input id="f_rib" dir="ltr"></label></div>
+<div><label>${t('prime')}<input id="f_prime" type="number" min="0" step="500"></label></div><div><label>${t('indem')}<input id="f_indem" type="number" min="0" step="500"></label></div><div><label>${t('rib')}<input id="f_rib" dir="ltr"></label></div><div><label>${t('cnasNo')}<input id="f_cnas" dir="ltr" inputmode="numeric"></label></div>
 <div><label>${t('type')}<select id="f_type" onchange="f_end.disabled=this.value!=='CDD'"><option value="CDI">CDI · ${t('permanent')}</option><option value="CDD">CDD · ${t('fixed')}</option></select></label></div>
 <div><label>${t('start')}<input id="f_start" type="date" value="${iso(new Date())}"></label></div>
 <div><label>${t('end')}<input id="f_end" type="date" disabled></label></div>
@@ -524,8 +524,97 @@ Object.assign(T.fr,{liveScan:'Scan en direct (si la caméra est autorisée)',sca
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let SPL=0;
 function splash(){SPL=1;gateMode=1;ifoot.style.display='none';skip.style.visibility='hidden';ilang.style.visibility='hidden';stage.className='stage';
- stage.innerHTML=`<div class="bl" style="width:132px;height:132px;font-size:72px">W</div><h3 class="ih">WADIFA</h3><p>${t('tag')}</p>`;dots.innerHTML='';setTimeout(()=>{SPL=0;drawGate()},1600)}
+ stage.innerHTML=`<div class="bl" style="width:132px;height:132px;font-size:72px">W</div><h3 class="ih">WADIFA</h3><p>${t('tag')}</p>`;dots.innerHTML='';setTimeout(()=>{SPL=0;drawGate()},450)}
 function sync(){if(SPL)return;if(gateMode)drawGate();else if(role)render()}
+/* ===== v2 : sync, CNAS, CCP transfers, daily QR attendance ===== */
+const L3=o=>Object.entries(o).forEach(([k,v])=>{T.fr[k]=v[0];T.ar[k]=v[1];T.en[k]=v[2]});
+L3({
+rib:['CCP / RIP (BaridiMob)','حساب CCP / RIP (بريدي موب)','CCP / RIP (BaridiMob)'],
+ribBad:['CCP invalide : 10 chiffres + clé (12 chiffres) ou RIP de 20 chiffres','CCP غير صالح: 10 أرقام + المفتاح (12 رقماً) أو RIP من 20 رقماً','Invalid CCP: 10 digits + key (12 digits) or 20-digit RIP'],
+cnasNo:['N° d’assuré CNAS (12 chiffres)','رقم الضمان الاجتماعي (12 رقماً)','CNAS insured no. (12 digits)'],
+bank_p:['Ouvrez BaridiMob, copiez le RIP, virez le net, puis cliquez « Viré ». Le salarié est notifié.','افتح بريدي موب، انسخ RIP، حوّل الصافي، ثم اضغط «تم التحويل». يصل العامل إشعار.','Open BaridiMob, copy the RIP, send the net, then tap “Transferred”. The employee is notified.'],
+transferred:['Viré','تم التحويل','Transferred'],doTransfer:['Marquer viré','تعليم كمحوَّل','Mark transferred'],copyRip:['Copier RIP','نسخ RIP','Copy RIP'],allDone:['Tout marquer viré','تعليم الكل كمحوَّل','Mark all transferred'],
+ripMissing:['RIP / CCP manquant ou invalide : saisissez-le pour activer le virement.','RIP/CCP ناقص أو خاطئ: أدخله لتفعيل التحويل.','RIP/CCP missing or invalid: enter it to enable the transfer.'],
+ripCopied:['RIP copié','تم نسخ RIP','RIP copied'],refTxt:['Motif : Salaire','السبب: أجر','Reason: Salary'],
+decl_p:['1) Déclarez chaque travailleur à la CNAS (n° d’assuré). 2) Chaque période, déclarez les salaires. Échéances indicatives : vérifiez avec votre agence CNAS.','١) صرّح بكل عامل لدى الضمان الاجتماعي (رقم الانخراط). ٢) في كل فترة صرّح بالأجور. الآجال إرشادية، تحقق من وكالة CNAS.','1) Register each worker with CNAS (insured no.). 2) Each period, file salaries. Deadlines are indicative: check with your CNAS agency.'],
+aff_h:['Affiliation des travailleurs','تسجيل العمال لدى الضمان','Worker affiliation'],sal_h:['Déclaration des salaires','التصريح بالأجور','Salary filing'],
+affDone:['Déclaré CNAS','مصرَّح به','Registered'],affDo:['Marquer déclaré','تعليم كمصرَّح','Mark registered'],affNo:['N° invalide','رقم غير صحيح','Invalid no.'],
+per:['Périodicité','الدورية','Frequency'],monthly:['Mensuelle','شهرية','Monthly'],quarterly:['Trimestrielle','فصلية','Quarterly'],
+daysW:['Jours','الأيام','Days'],subj:['Salaire soumis','الأجر الخاضع','Subject pay'],cEmp:['Part ouvrier 9 %','حصة العامل 9٪','Employee 9%'],cEr:['Part patronale','حصة رب العمل','Employer share'],
+copyDecl:['Copier la déclaration','نسخ التصريح','Copy filing'],
+att_p:['Scannez le QR du salarié (valable aujourd’hui seulement) à l’entrée et à la sortie. Retard calculé selon l’heure de début.','امسح QR العامل (صالح لليوم فقط) عند الدخول والخروج. يُحسب التأخر حسب ساعة البدء.','Scan the employee’s QR (valid today only) on arrival and departure. Lateness is computed from the start time.'],
+badge_p:['Scannez le QR de l’entreprise (photo ou caméra) pour pointer, ou montrez ce QR au gérant. Les codes changent chaque jour.','امسح رمز QR الشركة (بالتصوير أو الكاميرا) لتسجيل حضورك، أو اعرض رمزك على المسيّر. الرموز تتغير كل يوم.','Scan the company QR (photo or camera) to clock in, or show this QR to the manager. Codes change every day.'],
+qrOld:['QR expiré ou invalide : le salarié doit ouvrir son badge du jour.','الرمز منتهي أو غير صالح: على العامل فتح رمز اليوم.','Expired or invalid QR: the employee must open today’s badge.'],
+late:['Retard','التأخر','Late'],start_t:['Heure de début','ساعة البدء','Start time'],grace:['Tolérance (min)','المهلة (دقيقة)','Grace (min)'],mTot:['Mois : heures · retards','الشهر: ساعات · تأخر','Month: hours · lateness']});
+
+/* --- QR du jour --- */
+const DAY=()=>ld(Date.now());
+const h32=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const tok=e=>h32(e.id+'|'+cd(e)+'|'+DAY()+'|'+(S.meta.cfg_pw||'w')+'|wadifa');
+function qrDraw(e){const q=document.getElementById('qr');if(q&&e&&window.QRCode){q.innerHTML='';new QRCode(q,{text:`WADIFA|${e.id}|${cd(e)}|${tok(e)}`,width:200,height:200})}}
+function onScan(d){if(d.includes('#in-'))d='WADIFAGATE|company|'+d.split('#in-')[1];const p=d.split('|'),sm=document.getElementById('sm'),say=m=>{if(sm)sm.textContent=m;else toast(m)};if(d===lastC&&Date.now()-lastT<20000)return;
+ const e=role==='mgr'&&p[0]==='WADIFA'?S.emps.find(x=>x.id===+p[1]&&cd(x)===p[2]):role==='wrk'&&p[0]==='WADIFAGATE'?S.emps.find(x=>x.id===ME):null;
+ if(!e){say(t('qrBad'));return}if(p[0]==='WADIFAGATE'?p[2]!==gtok():p[3]!==tok(e)){say(t('qrOld'));return}
+ const l=todayAtt(e.id).pop(),kd=l&&l.kind==='in'?'out':'in';lastC=d;lastT=Date.now();punch(e.id);say('✓ '+e.name+' · '+t(kd)+' '+hm(Date.now()));if(role==='wrk'&&sm)setTimeout(closeScan,1800)}
+const gtok=()=>h32('gate|'+DAY()+'|'+(S.meta.cfg_pw||'w')+'|wadifa');
+function gateQR(){mkSl(`<div style="text-align:center"><h2>${t('gateQ')}</h2><p class="hint">${t('gateP')} · ${fdate(DAY())}</p><div id="qr" style="display:inline-block;margin:14px;padding:10px;background:#fff"></div></div>${acts('')}`);new QRCode(document.getElementById('qr'),{text:location.href.split('#')[0]+'#in-'+gtok(),width:240,height:240})}
+
+/* --- heures & retards --- */
+const cfgT=()=>S.meta.cfg_start||'08:00',cfgG=()=>+(S.meta.cfg_grace??10);
+function lateMin(a){const i=a.find(x=>x.kind==='in');if(!i)return 0;const[h,m]=cfgT().split(':').map(Number),d=new Date(i.ts);d.setHours(h,m,0,0);const x=Math.round((i.ts-d)/6e4);return x>cfgG()?x:0}
+function monthStats(id){const m=mk(),by={};S.att.filter(a=>a.eid===id&&ld(a.ts).slice(0,7)===m).forEach(a=>(by[ld(a.ts)]=by[ld(a.ts)]||[]).push(a));let w=0,l=0;Object.values(by).forEach(a=>{a.sort((x,y)=>x.ts-y.ts);w+=worked(a);l+=lateMin(a)});return{w,l}}
+function vAtt(){const rows=S.emps.map(e=>{const a=todayAtt(e.id),i=a.find(x=>x.kind==='in'),o=[...a].reverse().find(x=>x.kind==='out'),l=a[a.length-1],lt=lateMin(a),ms=monthStats(e.id);
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td>${i?hm(i.ts):'—'}</td><td>${o?hm(o.ts):'—'}</td><td>${worked(a)?hh(worked(a)):'—'}</td><td>${lt?`<span class="pill w">${lt} min</span>`:'—'}</td><td>${l?`<span class="pill ${l.kind==='in'?'':'a'}">${t(l.kind==='in'?'pres':'gone')}</span>`:'—'}</td><td class="r">${hh(ms.w)} · ${ms.l} min</td></tr>`}).join('');
+ return `<h2>${t('att_h')}</h2><p class="hint">${t('att_p')}</p><div class="fields"><div><button class="btn p" onclick="openScan()">${t('scan')}</button> <button class="btn" onclick="gateQR()">${t('gateQ')}</button></div><div><label>${t('start_t')}<input type="time" value="${cfgT()}" onchange="setM('cfg_start',this.value)"></label></div><div><label>${t('grace')}<input type="number" min="0" value="${cfgG()}" onchange="setM('cfg_grace',+this.value)"></label></div><div><label>${t('mat')}<input id="m_code" dir="ltr"></label></div><div><button class="btn" onclick="manual()">${t('punch')}</button></div></div>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('inT')}</th><th>${t('outT')}</th><th>${t('worked')}</th><th>${t('late')}</th><th></th><th class="r">${t('mTot')}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">${t('noEmp')}</div>`}`}
+function vBadge(){const e=S.emps.find(x=>x.id===ME);if(!e)return'';const a=todayAtt(ME);return `<h2>${t('myBadge')}</h2><p class="hint">${t('badge_p')}</p><p><label class="btn p big2" style="display:block;text-align:center;cursor:pointer">📷 ${t('scanMe')}<input type="file" accept="image/*" capture="environment" hidden onchange="scanFile(this.files[0])"></label></p><p><button class="btn big2" onclick="openScan()">🎥 ${t('liveScan')}</button></p><div style="text-align:center"><div id="qr" style="display:inline-block;padding:10px;background:#fff;border-radius:12px"></div><div>${t('mat')}: <b>${cd(e)}</b> · ${fdate(DAY())}</div></div><h2 style="margin-top:18px">${t('today')}</h2>${a.length?a.map(x=>`<div class="rem"><span class="ic">${x.kind==='in'?'→':'←'}</span><div>${t(x.kind)} · ${hm(x.ts)}</div></div>`).join(''):`<div class="empty">${t('noAtt')}</div>`}`}
+
+/* --- CCP / RIP & virements --- */
+const normRip=v=>{const x=String(v||'').replace(/\D/g,'');if(x.length===20)return x.startsWith('00799999')?x:'';if(x.length===12)return'00799999'+x;return''};
+const cnasOk=v=>/^\d{12}$/.test(String(v||''));
+function updEmp(id,p){if(db)db.collection('emps').doc(String(id)).update(p).catch(()=>toast(t('denied')));else{const e=S.emps.find(x=>x.id===id);if(e)Object.assign(e,p);persist();render()}}
+function setRib(id,v){const r=v.trim()?normRip(v):'';if(v.trim()&&!r){toast(t('ribBad'));render();return}updEmp(id,{rib:r})}
+function setCnas(id,v){const x=v.replace(/\D/g,'');if(x&&!cnasOk(x))toast(t('affNo'));updEmp(id,{cnasNo:x})}
+function copyRip(id){const e=S.emps.find(x=>x.id===id);if(!e)return;const m=new Date().toLocaleDateString(LOC(),{month:'long',year:'numeric'});try{navigator.clipboard.writeText(e.rib)}catch(x){}toast(`${t('ripCopied')} · ${fmt(slip(e).net)} DA · ${t('refTxt')} ${m}`)}
+function allPaid(){const k=mk();S.emps.filter(e=>normRip(e.rib)&&!S.meta[k+'_p_'+e.id]).forEach(e=>setM(k+'_p_'+e.id,Date.now()))}
+function vBank(){const k=mk();let bad=0;const rows=S.emps.map(e=>{const s=slip(e),p=S.meta[k+'_p_'+e.id],ok=!!normRip(e.rib);if(!ok)bad=1;
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td><input dir="ltr" inputmode="numeric" value="${esc(e.rib||'')}" placeholder="CCP / RIP" style="min-width:230px" onchange="setRib(${e.id},this.value)"></td><td class="r net">${fmt(s.net)}</td><td class="r">${p?`<span class="pill">✓ ${t('transferred')}${+p>1e9?' · '+fdate(+p):''}</span>`:`<button class="btn" ${ok?'':'disabled'} onclick="copyRip(${e.id})">${t('copyRip')}</button> <button class="btn p" ${ok?'':'disabled'} onclick="setM('${k}_p_${e.id}',Date.now())">${t('doTransfer')}</button>`}</td></tr>`}).join('');
+ return `<h2>${t('bank_h')}</h2><p class="hint">${t('bank_p')}</p>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('rib')}</th><th class="r">${t('netp')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${bad?`<p class="note">${t('ripMissing')}</p>`:''}<p><button class="btn p" onclick="allPaid()">${t('allDone')}</button> <button class="btn" onclick="copyBank()">${t('copy')}</button></p>`:`<div class="empty">${t('noEmp')}</div>`}`}
+
+/* --- CNAS : affiliation + déclaration des salaires --- */
+function vDecl(){const k=mk(),n=new Date(),fd=d=>fdate(ld(d)),per=S.meta.cfg_per||'m',qe=Math.floor(n.getMonth()/3)*3+2,due=per==='q'?new Date(n.getFullYear(),qe+2,0):new Date(n.getFullYear(),n.getMonth()+2,0),end=ld(new Date(n.getFullYear(),n.getMonth()+1,0));
+ let c=0,i=0,sb=0,er=0;const rows=S.emps.map(e=>{const s=slip(e),dw=workdays(k+'-01',end)-s.ab,ok=cnasOk(e.cnasNo),a=S.meta['aff_'+e.id];sb+=s.gr;c+=s.cnas;er+=s.er;i+=s.irg;
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td><input dir="ltr" inputmode="numeric" value="${esc(e.cnasNo||'')}" style="min-width:150px" onchange="setCnas(${e.id},this.value)"></td><td>${a?`<span class="pill">✓ ${t('affDone')}${+a>1e9?' · '+fdate(+a):''}</span>`:`<button class="btn p" ${ok?'':'disabled'} onclick="setM('aff_${e.id}',Date.now())">${ok?t('affDo'):t('affNo')}</button>`}</td><td class="r">${dw}</td><td class="r">${fmt(s.gr)}</td><td class="r">${fmt(s.cnas)}</td><td class="r">${fmt(s.er)}</td></tr>`}).join('');
+ const row=(id,ic,lab,amt,d)=>`<div class="rem"><span class="ic">${ic}</span><div style="flex:1"><b>${lab}</b><div class="tag">${fmt(amt)} DA · ${t('due')} ${fd(d)}</div></div>${S.meta[k+'_d_'+id]?`<span class="pill">${t('declared')}</span>`:`<button class="btn p" onclick="setM('${k}_d_${id}',1)">${t('markDecl')}</button>`}</div>`;
+ return `<h2>${t('decl_h')}</h2><p class="hint">${t('decl_p')}</p><div class="fields"><div><label>${t('per')}<select onchange="setM('cfg_per',this.value)"><option value="m" ${per==='m'?'selected':''}>${t('monthly')}</option><option value="q" ${per==='q'?'selected':''}>${t('quarterly')}</option></select></label></div></div>${S.emps.length?`<h2>${t('aff_h')} · ${t('sal_h')}</h2><div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('cnasNo')}</th><th></th><th class="r">${t('daysW')}</th><th class="r">${t('subj')}</th><th class="r">${t('cEmp')}</th><th class="r">${t('cEr')}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">${t('total')}</td><td class="r">${fmt(sb)}</td><td class="r">${fmt(c)}</td><td class="r">${fmt(er)}</td></tr></tfoot></table></div><p><button class="btn" onclick="copyDecl()">${t('copyDecl')}</button></p>`:`<div class="empty">${t('noEmp')}</div>`}${row('c','🏛️','CNAS · 9 % + 26 %',c+er,due)}${row('i','🧾','IRG · G50',i,new Date(n.getFullYear(),n.getMonth()+1,20))}`}
+function copyDecl(){const k=mk(),end=ld(new Date(new Date().getFullYear(),new Date().getMonth()+1,0)),x=S.emps.map(e=>{const s=slip(e);return[e.cnasNo||'',e.name,workdays(k+'-01',end)-s.ab,Math.round(s.gr),Math.round(s.cnas),Math.round(s.er)].join(';')}).join('\n');try{navigator.clipboard.writeText(x).then(()=>toast(t('copied')))}catch(e){}}
+function addEmp(){const n=f_name.value.trim(),g=+f_gross.value;if(!n||!g){f_name.focus();return}
+ const rb=f_rib.value.trim(),rip=rb?normRip(rb):'';if(rb&&!rip){toast(t('ribBad'));f_rib.focus();return}
+ const ty=f_type.value,e={id:Date.now(),name:n,role:f_role.value.trim(),gross:g,type:ty,start:f_start.value,end:ty==='CDD'?f_end.value:'',prime:+f_prime.value||0,indem:+f_indem.value||0,rib:rip,cnasNo:f_cnas.value.replace(/\D/g,''),code:newCode()};
+ if(db)db.collection('emps').doc(String(e.id)).set(e).catch(()=>toast(t('denied')));else{S.emps.push(e);persist();render()}badgeE(e)}
+
+L3({pinLogin:['Connectez-vous une fois avec votre nom et matricule, puis rescannez le QR.','سجّل دخولك مرة واحدة باسمك ورقمك ثم أعد مسح الرمز.','Sign in once with your name and ID, then scan the QR again.'],camHelp:['Si la caméra ne s’ouvre pas ici : scannez le QR de l’entreprise avec l’appareil photo du téléphone. Le lien ouvre l’application et pointe automatiquement (connectez-vous une fois avant).','إن لم تفتح الكاميرا هنا: امسح رمز الشركة بكاميرا الهاتف العادية. الرابط يفتح التطبيق ويسجّل حضورك تلقائياً (سجّل دخولك مرة واحدة قبل ذلك).','If the camera does not open here: scan the company QR with your phone’s normal camera app. The link opens the app and clocks you in (sign in once beforehand).']});
+function vBadge(){const e=S.emps.find(x=>x.id===ME);if(!e)return'';const a=todayAtt(ME);return `<h2>${t('myBadge')}</h2><p class="hint">${t('badge_p')}</p><p><label class="btn p big2" style="display:block;text-align:center;position:relative;overflow:hidden">📷 ${t('scanMe')}<input type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer" onchange="scanFile(this.files[0]);this.value=''"></label></p><p><button class="btn p big2" onclick="openScan()">🎥 ${t('scanMe2')}</button></p><p class="note">${t('camHelp')}</p><div style="text-align:center"><div id="qr" style="display:inline-block;padding:10px;background:#fff;border-radius:12px"></div><div>${t('mat')}: <b>${cd(e)}</b> · ${fdate(DAY())}</div></div><h2 style="margin-top:18px">${t('today')}</h2>${a.length?a.map(x=>`<div class="rem"><span class="ic">${x.kind==='in'?'→':'←'}</span><div>${t(x.kind)} · ${hm(x.ts)}</div></div>`).join(''):`<div class="empty">${t('noAtt')}</div>`}`}
+let PIN=(location.hash.match(/^#in-([a-z0-9]+)$/)||[])[1],PW=0;
+function tryPin(){if(!PIN||!MR||!S.emps.length||SPL||role==='mgr')return;let w=null;try{w=JSON.parse(localStorage.getItem('wlast'))}catch(e){}if(!w){if(!PW){PW=1;toast(t('pinLogin'))}return}const e=S.emps.find(x=>cd(x)===w.c&&x.name===w.n);if(!e)return;const ok=PIN===gtok();PIN=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}if(!ok){toast(t('qrOld'));return}ME=e.id;role='wrk';gateMode=0;tab='badge';intro.classList.add('out');setTimeout(()=>{intro.style.display='none'},520);render();punch(e.id)}
+setInterval(tryPin,800);
+L3({scanMe2:['Scanner le QR de l’entreprise (cadre automatique)','امسح رمز الشركة (إطار تلقائي)','Scan the company QR (auto frame)'],inFrame:['Placez le QR dans le cadre : le pointage est automatique.','ضع الرمز داخل الإطار: يُسجّل الحضور تلقائياً.','Put the QR inside the frame: clock-in is automatic.'],camDenied:['Caméra bloquée. Ouvrez le lien dans Chrome ou Safari et autorisez la caméra, ou utilisez le bouton photo.','الكاميرا محجوبة. افتح الرابط في Chrome أو Safari واسمح بالكاميرا، أو استعمل زر الصورة.','Camera blocked. Open the link in Chrome or Safari and allow the camera, or use the photo button.']});
+async function openScan(){closeScan();const d=document.createElement('div');d.id='sl';d.className='ov';d.style.background='#000';
+ d.innerHTML=`<div style="width:100%;max-width:520px"><div style="position:relative;overflow:hidden;border-radius:20px;background:#111"><video id="sv" playsinline muted autoplay style="display:block;width:100%;height:68vh;object-fit:cover"></video><div style="position:absolute;left:50%;top:50%;width:66%;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #F2B134;border-radius:22px;box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none"></div></div><p id="sm" style="color:#fff;text-align:center;margin:12px 0">${t('inFrame')}</p><div id="sfb" style="text-align:center"></div><div class="acts noprint" style="justify-content:center"><button class="btn" onclick="closeScan()">${t('close')}</button></div></div>`;document.body.appendChild(d);
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=document.getElementById('sv');v.srcObject=stream;await v.play();scanOn=1;scanLoop()}
+ catch(e){const sm=document.getElementById('sm');if(sm)sm.textContent=t('camDenied')+' ('+(e&&e.name||'error')+')';const b=document.getElementById('sfb');if(b)b.innerHTML=`<label class="btn p" style="position:relative;overflow:hidden;display:inline-block">📷 ${t('photoScan')}<input type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0" onchange="scanFile(this.files[0]);this.value=''"></label>`}}
+/* --- synchronisation multi-appareils (cache local = affichage rapide) --- */
+const cacheS=()=>{try{localStorage.setItem('wadifa',JSON.stringify(S))}catch(e){}};
+async function initDb(){const C=window.FB_CONFIG;
+ if(C&&C.projectId&&window.firebase){try{firebase.initializeApp(C);db=firebase.firestore()}catch(e){db=null}}
+ if(!db){try{usr=await claude.use('user');db=await claude.use('db')}catch(e){}}
+ if(!db)return;S.emps=S.emps||[];S.leaves=S.leaves||[];S.att=S.att||[];S.meta=S.meta||{};
+ const rows=s=>s.docs.map(d=>({...d.data(),id:+d.id}));
+ db.collection('emps').onSnapshot(s=>{S.emps=rows(s);cacheS();sync()},()=>{});
+ db.collection('leaves').onSnapshot(s=>{const n=rows(s),om=new Map(S.leaves.map(l=>[l.id,l.status]));
+  if(got)n.forEach(l=>{if(role==='mgr'&&!om.has(l.id)&&l.status==='pending'){const e=S.emps.find(x=>x.id===l.eid);notif(T[lang].newReq(e?e.name:''),'')}
+   if(role==='wrk'&&l.eid===ME&&om.get(l.id)==='pending'&&l.status!=='pending')notif(t('st_'+l.status),'')});
+  got=1;S.leaves=n;cacheS();sync()},()=>{})}
+
 load();S.att=S.att||[];S.meta=S.meta||{};render();splash();initDb().then(initDb2);initInst();
 </script>
 </body>
