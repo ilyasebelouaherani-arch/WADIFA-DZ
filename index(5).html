@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WADIFA – RH pour PME</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0E6B52"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF2EF;--surface:#fff;--ink:#0F2A24;--muted:#587068;--line:#D5DFDA;--brand:#0E6B52;--brand-ink:#fff;--accent:#F2B134;--warn:#C2412D;--warn-bg:#FBE9E5;--ok-bg:#DDF0E8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1A16;--surface:#142822;--surface:#142822;--ink:#E6F0EC;--muted:#93ABA2;--line:#26413A;--brand:#3DBE96;--brand-ink:#06251C;--warn:#FF8E7A;--warn-bg:#3A1E19;--ok-bg:#16382D}}
+:root[data-theme="dark"]{--bg:#0C1A16;--surface:#142822;--ink:#E6F0EC;--muted:#93ABA2;--line:#26413A;--brand:#3DBE96;--brand-ink:#06251C;--warn:#FF8E7A;--warn-bg:#3A1E19;--ok-bg:#16382D}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Readex Pro",system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:22px;position:relative}
+.logo::after{content:"";position:absolute;inset-inline-end:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+h1{font-size:22px;margin:0;line-height:1.1;letter-spacing:.02em}
+.tag{font-size:12.5px;color:var(--muted)}
+.sp{flex:1}
+.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn.p{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.x{padding:4px 10px;color:var(--warn)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.sub{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.kpi.sub span{color:inherit;opacity:.85}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px;overflow-x:auto}
+nav button{flex:1;white-space:nowrap;font:inherit;font-weight:500;border:0;background:none;color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:10px;background:var(--warn);color:#fff;font-size:12px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:17px;margin:0 0 4px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;align-items:end}
+label{font-size:12.5px;color:var(--muted);display:block}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:3px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12.5px;color:var(--muted);font-weight:500}
+td.r,th.r{text-align:end}
+tfoot td{font-weight:600;border-bottom:0}
+.net{font-weight:600;color:var(--brand)}
+.pill{display:inline-block;padding:1px 10px;border-radius:20px;font-size:12.5px;background:var(--ok-bg)}
+.pill.w{background:var(--warn-bg);color:var(--warn)}
+.bar{height:8px;background:var(--line);border-radius:6px;min-width:110px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand)}
+.rem{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.rem:last-child{border-bottom:0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--accent)}
+.dot.w{background:var(--warn)}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+body{background:radial-gradient(800px 380px at 90% -8%,rgba(242,177,52,.2),transparent),radial-gradient(700px 400px at -10% 30%,rgba(14,107,82,.13),transparent),var(--bg)}
+.kpis{display:block}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:28px 26px;color:#fff;background:linear-gradient(135deg,#052F24,#0E6B52 58%,#17986F);box-shadow:0 26px 44px -22px rgba(14,107,82,.75)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='white' stroke-width='1.2'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+.hero::after{content:"";position:absolute;width:320px;height:320px;inset-inline-end:-80px;top:-140px;border-radius:50%;background:radial-gradient(circle,rgba(242,177,52,.55),transparent 68%)}
+.hero>*{position:relative;z-index:1}
+.hg{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:end}
+@media(max-width:720px){.hg{grid-template-columns:1fr}}
+.lab{opacity:.82;font-size:14px;margin-bottom:10px}
+.big{font-size:clamp(36px,8vw,58px);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big small{font-size:.36em;font-weight:500;opacity:.8;margin-inline-start:8px}
+.comp{display:flex;gap:3px;height:12px;margin:22px 0 10px}
+.comp i{display:block;border-radius:6px;min-width:6px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;opacity:.92}
+.leg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px}
+.chips{display:grid;gap:10px}
+.chip{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:13px 16px}
+.chip b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip span{font-size:12.5px;opacity:.88}
+.chip.gold{background:var(--accent);color:#2A1D00;border-color:transparent}
+nav{border:0;border-radius:20px;padding:5px;box-shadow:0 10px 30px -20px rgba(15,42,36,.5)}
+nav button{border-radius:15px;padding:11px 16px;transition:background .2s,color .2s}
+nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--brand),#17986F);box-shadow:0 8px 18px -8px var(--brand)}
+section{border:0;border-radius:24px;padding:24px;box-shadow:0 22px 44px -30px rgba(15,42,36,.45)}
+h2{font-size:19px}
+.btn{border-radius:12px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.p{background:linear-gradient(135deg,var(--brand),#17986F);box-shadow:0 10px 20px -10px var(--brand)}
+input,select{border-radius:12px;padding:10px 12px}
+th{padding-bottom:12px}
+tbody tr:hover{background:var(--bg)}
+td{padding:12px 10px}
+.av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:13px;margin-inline-end:11px;vertical-align:middle;font-weight:600;font-size:13px;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 55% 38%),hsl(calc(var(--h) + 30) 60% 48%))}
+.split{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:6px;min-width:96px;background:var(--line);gap:1px}
+.rem{background:var(--bg);border:0;border-radius:18px;padding:14px 16px;margin-bottom:10px;align-items:center}
+.ic{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-weight:700;background:var(--accent);color:#2A1D00}
+.ic.w{background:var(--warn);color:#fff}
+.bar{height:10px}
+.bar i{background:linear-gradient(90deg,var(--brand),var(--accent))}
+#intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px));color:#fff;background:linear-gradient(160deg,#041F18,#0A5240 55%,#17986F);transition:opacity .5s,transform .5s;overflow:hidden}
+#intro::before{content:"";position:absolute;inset:0;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='white' stroke-width='1.2'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+#intro::after{content:"";position:absolute;width:520px;height:520px;inset-inline-end:-180px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(242,177,52,.5),transparent 68%)}
+#intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.itop,.ifoot,.stage{position:relative;z-index:1}
+.itop{display:flex;justify-content:space-between}
+.ib{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:520px;width:100%;margin:0 auto;gap:18px}
+.stage>*{animation:up .55s both}
+.stage>*:nth-child(2){animation-delay:.1s}.stage>*:nth-child(3){animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.bl{width:104px;height:104px;border-radius:30px;background:#fff;color:#0E6B52;display:grid;place-items:center;font-size:56px;font-weight:700;box-shadow:0 0 0 14px rgba(255,255,255,.1),0 0 0 32px rgba(255,255,255,.06)}
+.ih{font-size:clamp(28px,6.5vw,42px);margin:0;line-height:1.2;font-weight:700}
+.stage p{margin:0;opacity:.9;font-size:16.5px;max-width:420px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.tile{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:22px;padding:20px 10px;font-weight:500}
+.tile em{display:block;font-style:normal;font-size:34px;margin-bottom:6px}
+.chs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chs span{padding:9px 18px;border-radius:30px;background:rgba(255,255,255,.13);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.price{background:var(--accent);color:#2A1D00;border-radius:28px;padding:22px 38px}
+.price b{font-size:68px;line-height:1;display:block;font-weight:700}
+.ifoot{display:flex;align-items:center;justify-content:space-between;max-width:520px;width:100%;margin:0 auto}
+.dots{display:flex;gap:8px}
+.dots i{width:8px;height:8px;border-radius:5px;background:rgba(255,255,255,.38);transition:width .3s}
+.dots i.on{width:28px;background:var(--accent)}
+#nxt{background:#fff;color:#0A5240;border-color:#fff;padding:12px 28px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.stage>*{animation:none}#intro{transition:none}}
+.toast{position:fixed;z-index:80;top:calc(14px + env(safe-area-inset-top,0px));inset-inline:16px;max-width:420px;margin:0 auto;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:16px;font-weight:500;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);animation:up .4s both}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+@media(max-width:620px){.roles{grid-template-columns:1fr}}
+.role{display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;color:#fff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:26px;padding:24px 16px;cursor:pointer}
+.role:disabled{opacity:.55;cursor:not-allowed}
+.role em{font-style:normal;font-size:40px}.role b{font-size:18px}.role span{font-size:13px;opacity:.85}
+.role select{background:rgba(255,255,255,.95);color:#0F2A24;margin-top:6px}
+.rem{flex-wrap:wrap}
+.pill.a{background:rgba(242,177,52,.35)}
+
+.ov{position:fixed;inset:0;z-index:70;background:rgba(5,20,16,.65);display:grid;place-items:center;padding:16px;overflow:auto}
+.card{background:var(--surface);color:var(--ink);border-radius:22px;padding:22px;max-width:540px;width:100%}
+.card .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.role input{background:rgba(255,255,255,.95);color:#0F2A24;margin-top:6px}
+@media print{body>*:not(#sl){display:none!important}.ov{position:static;background:none;padding:0}.noprint{display:none!important}.card{box-shadow:none}}
+
+.langs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.langs button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:7px 18px;cursor:pointer}.langs button.on{background:#fff;color:#0A5240;font-weight:600}
+.fe{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.fe span{padding:7px 14px;border-radius:30px;background:rgba(255,255,255,.13);font-size:13px}
+.role .btn{width:100%;margin-top:8px}.role label{width:100%;text-align:start;color:#fff;opacity:.9}.stage.wide{max-width:780px}
+
+.btn.big2{width:100%;padding:14px;font-size:16px}
+
+#intro{overflow:auto}
+.stage{flex:none;margin:auto;padding:12px 0}
+.roles{grid-template-columns:1fr 1fr!important;gap:10px;align-items:stretch}
+.role{padding:16px 10px;border-radius:20px;justify-content:flex-start}
+.role em{font-size:34px}.role b{font-size:16px}.role span{font-size:12px}
+.role input{font-size:14px;padding:9px 10px}
+.role .btn{margin-top:auto}.role .sp2{flex:1}
+.role .btn.p{background:var(--accent);color:#2A1D00;border-color:var(--accent)}.role .btn.p:disabled{opacity:.5}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+</head>
+<body>
+<div id="intro" role="dialog" aria-modal="true"><div class="stage" id="stage"></div><div id="ifoot" style="display:none"><button id="ilang"></button><button id="skip"></button><div id="dots"></div><button id="nxt"></button></div></div>
+<div class="wrap">
+<header>
+  <div class="logo" aria-hidden="true">W</div>
+  <div><h1>WADIFA</h1><div class="tag" id="tag"></div></div>
+  <div class="sp"></div><button class="btn" id="sw" onclick="switchRole()"></button>
+  <button class="btn" id="lang" onclick="toggleLang()"></button><button class="btn" id="bell" onclick="askNotif()" aria-label="Notifications">🔔</button><button class="btn" id="inst" style="display:none"></button>
+</header>
+<div class="kpis" id="kpis"></div>
+<nav role="tablist" id="tabs"></nav>
+<section id="view"></section>
+</div>
+<script>
+/* === الصق هنا إعدادات Firebase الخاصة بك / Collez ici votre config Firebase === */
+window.FB_CONFIG={apiKey:"AIzaSyC3EkPSF7i7gxdMR0e1VaRyeHDfH1TaSFo",authDomain:"wadifa-dz-687e6.firebaseapp.com",projectId:"wadifa-dz-687e6",storageBucket:"wadifa-dz-687e6.firebasestorage.app",messagingSenderId:"722223765003",appId:"1:722223765003:web:9bf5642a9416c57886d90e"};
+</script>
+<script>
+const PRICE=300, DOW_OFF=[5,6];
+const T={
+fr:{tag:"Simplifiez vos RH, propulsez votre entreprise.",lang:"العربية",
+emps:"Employés",net:"Net à payer ce mois",sub:"Votre abonnement WADIFA",perMonth:"DA / mois",
+tab_team:"Équipe et contrats",tab_pay:"Paie",tab_leave:"Congés et absences",tab_rem:"Rappels",
+team_h:"Équipe et contrats",team_p:"Ajoutez vos salariés avec leur contrat. Les échéances alimentent les rappels.",
+name:"Nom",role:"Poste",gross:"Salaire brut (DA)",type:"Contrat",start:"Début",end:"Fin (CDD)",add:"Ajouter",del:"Supprimer",
+noEmp:"Aucun salarié. Ajoutez le premier ci-dessus.",permanent:"Durée indéterminée",fixed:"Durée déterminée",
+pay_h:"Paie du mois",pay_p:"Calcul automatique : cotisation salariale CNAS 9 % puis IRG selon le barème mensuel.",
+g:"Brut",cnas:"CNAS 9 %",tax:"Imposable",irg:"IRG",netp:"Net",er:"Charges patronales 26 %",total:"Total",
+pay_note:"Estimation indicative basée sur le barème IRG en vigueur. À valider avec votre comptable avant tout paiement.",
+l_h:"Congés et absences",l_p:"Droit annuel : 30 jours ouvrables. Vendredi et samedi ne sont pas décomptés.",
+emp:"Salarié",kind:"Motif",from:"Du",to:"Au",conge:"Congé annuel",maladie:"Maladie",absence:"Absence",
+days:"Jours",bal:"Solde de congé",used:"pris",left:"restants",hist:"Historique",
+r_h:"Rappels automatiques",r_p:"WADIFA surveille les dates importantes pour vous.",
+noRem:"Rien à signaler pour le moment.",
+r_cdd:(n,d)=>`Le CDD de ${n} se termine dans ${d} jour(s). Renouvelez ou notifiez la fin de contrat.`,
+r_cddx:n=>`Le CDD de ${n} est arrivé à échéance.`,
+r_leave:(n,d,k)=>`${n} : ${k} à partir du ${d}.`,
+r_bal:(n,d)=>`${n} n’a pris que peu de congés : ${d} jours restent à planifier.`,
+r_pay:d=>`Clôture de la paie dans ${d} jour(s).`},
+ar:{tag:"بسّط إدارة الموارد البشرية، وانطلق بمؤسستك.",lang:"Français",
+emps:"الموظفون",net:"صافي الأجور هذا الشهر",sub:"اشتراكك في وظيفة",perMonth:"دج / شهر",
+tab_team:"الفريق والعقود",tab_pay:"الأجور",tab_leave:"العطل والغيابات",tab_rem:"التنبيهات",
+team_h:"الفريق والعقود",team_p:"أضف موظفيك مع عقودهم. تغذّي آجال العقود التنبيهات تلقائيًا.",
+name:"الاسم",role:"المنصب",gross:"الأجر الخام (دج)",type:"العقد",start:"البداية",end:"النهاية (عقد محدد)",add:"إضافة",del:"حذف",
+noEmp:"لا يوجد موظفون. أضف أول موظف أعلاه.",permanent:"غير محدد المدة",fixed:"محدد المدة",
+pay_h:"أجور الشهر",pay_p:"حساب تلقائي: اشتراك العامل في الضمان الاجتماعي 9٪ ثم الضريبة على الدخل الإجمالي حسب الجدول الشهري.",
+g:"الخام",cnas:"الضمان 9٪",tax:"الخاضع للضريبة",irg:"ض.د.إ",netp:"الصافي",er:"أعباء رب العمل 26٪",total:"المجموع",
+pay_note:"تقدير إرشادي مبني على جدول الضريبة الساري. يُرجى مراجعته مع محاسبك قبل أي دفع.",
+l_h:"العطل والغيابات",l_p:"الحق السنوي: 30 يوم عمل. لا يُحتسب يوما الجمعة والسبت.",
+emp:"الموظف",kind:"السبب",from:"من",to:"إلى",conge:"عطلة سنوية",maladie:"مرض",absence:"غياب",
+days:"الأيام",bal:"رصيد العطلة",used:"مستعمل",left:"متبقٍ",hist:"السجل",
+r_h:"تنبيهات تلقائية",r_p:"تراقب وظيفة التواريخ المهمة نيابةً عنك.",
+noRem:"لا شيء يستدعي الانتباه حاليًا.",
+r_cdd:(n,d)=>`ينتهي عقد ${n} المحدد المدة خلال ${d} يوم. جدّد العقد أو بلّغ بإنهائه.`,
+r_cddx:n=>`انتهى أجل عقد ${n} المحدد المدة.`,
+r_leave:(n,d,k)=>`${n}: ${k} ابتداءً من ${d}.`,
+r_bal:(n,d)=>`${n} لم يستعمل إلا القليل من عطلته: بقي ${d} يوم للبرمجة.`,
+r_pay:d=>`إقفال الأجور خلال ${d} يوم.`}};
+
+let lang='fr', tab='team', S={emps:[],leaves:[]};
+const t=k=>T[lang][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString(LOC());
+const iso=d=>d.toISOString().slice(0,10);
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const diff=s=>Math.round((new Date(s)-new Date(iso(new Date())))/864e5);
+const fdate=s=>new Date(s).toLocaleDateString(LOC());
+
+function workdays(a,b){let n=0;for(let d=new Date(a);d<=new Date(b);d.setDate(d.getDate()+1))if(!DOW_OFF.includes(d.getDay()))n++;return n}
+function irg(tx){tx=Math.floor(tx/10)*10;if(tx<=30000)return 0;
+ const B=[[20000,0],[40000,.23],[80000,.27],[160000,.30],[320000,.33],[Infinity,.35]];let r=0,lo=0;
+ for(const[hi,p]of B){if(tx>lo)r+=(Math.min(tx,hi)-lo)*p;lo=hi}
+ r-=Math.min(1500,Math.max(1000,r*.4));
+ if(tx<=35000)r=r*137/51-27925/8;
+ return Math.max(0,Math.round(r))}
+function slip(e){const cnas=e.gross*.09,tax=e.gross-cnas,i=irg(tax);return{cnas,tax,irg:i,net:tax-i,er:e.gross*.26}}
+const balance=id=>30-S.leaves.filter(l=>l.eid===id&&l.kind==='conge'&&l.status!=='pending'&&l.status!=='rejected').reduce((a,l)=>a+workdays(l.from,l.to),0);
+
+function save(){try{localStorage.setItem('wadifa',JSON.stringify(S))}catch(e){}}
+function load(){try{const v=localStorage.getItem('wadifa');if(v){S=JSON.parse(v);return}}catch(e){}
+ S={emps:[
+ {id:1,name:'Amina Cherif',role:'Comptable',gross:62000,type:'CDI',start:'2024-02-01',end:''},
+ {id:2,name:'Yacine Mebarki',role:'Serveur',gross:38000,type:'CDD',start:'2026-06-01',end:addD(20)},
+ {id:3,name:'Sofiane Haddad',role:'Livreur',gross:32000,type:'CDI',start:'2025-09-15',end:''},
+ {id:4,name:'Nadia Boudiaf',role:'Caissière',gross:45000,type:'CDD',start:'2026-03-01',end:addD(70)}],
+ leaves:[{id:1,eid:1,kind:'conge',from:addD(3),to:addD(9)},{id:2,eid:3,kind:'maladie',from:addD(-4),to:addD(-2)}]}}
+
+function remindersB(){const R=[];
+ S.emps.forEach(e=>{if(e.type==='CDD'&&e.end){const d=diff(e.end);
+  if(d<0)R.push({w:1,k:-9999+d,x:T[lang].r_cddx(e.name)});else if(d<=45)R.push({w:d<=15,k:d,x:T[lang].r_cdd(e.name,d)});}
+  const b=balance(e.id);if(b>=26&&diff(e.start)<-120)R.push({w:0,k:500,x:T[lang].r_bal(e.name,b)})});
+ S.leaves.forEach(l=>{const d=diff(l.from);const e=S.emps.find(x=>x.id===l.eid);
+  if(e&&d>=0&&d<=14)R.push({w:0,k:d+100,x:T[lang].r_leave(e.name,fdate(l.from),t(l.kind))})});
+ const now=new Date(),last=new Date(now.getFullYear(),now.getMonth()+1,0),dl=Math.round((last-new Date(iso(now)))/864e5);
+ if(dl<=10)R.push({w:dl<=3,k:dl,x:T[lang].r_pay(dl)});
+ return R.sort((a,b)=>a.k-b.k)}
+
+function headM(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ tag.textContent=t('tag');document.getElementById('lang').textContent=t('lang');
+ const n=S.emps.length,net=S.emps.reduce((a,e)=>a+slip(e).net,0);
+ const tot=S.emps.reduce((a,e)=>{const s=slip(e);a.c+=s.cnas;a.i+=s.irg;return a},{c:0,i:0});
+ kpis.innerHTML=`<div class="hero"><div class="hg"><div><div class="lab">${t('net')}</div><div class="big">${fmt(net)}<small>DA</small></div><div class="comp"><i style="flex:${net||1};background:#7DF0C4"></i><i style="flex:${tot.c};background:#F2B134"></i><i style="flex:${tot.i};background:#FF8E7A"></i></div><div class="leg"><span><b style="background:#7DF0C4"></b>${t('netp')} ${fmt(net)}</span><span><b style="background:#F2B134"></b>${t('cnas')} ${fmt(tot.c)}</span><span><b style="background:#FF8E7A"></b>${t('irg')} ${fmt(tot.i)}</span></div></div><div class="chips"><div class="chip"><b>${fmt(n)}</b><span>${t('emps')}</span></div><div class="chip gold"><b>${fmt(n*PRICE)} DA</b><span>${t('sub')} · ${fmt(PRICE)} × ${fmt(n)}</span></div></div></div></div>`;
+ const rc=reminders().length;
+ tabs.innerHTML=['team','pay','att','bank','decl','leave','rem'].map(k=>`<button role="tab" aria-selected="${tab===k}" onclick="go('${k}')">${t('tab_'+k)}${k==='rem'&&rc?`<span class="n">${fmt(rc)}</span>`:''}</button>`).join('')}
+
+const av=n=>`<span class="av" style="--h:${[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360}">${esc(n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span>`;
+function empOpts(){return S.emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}
+
+function vTeam(){return `<h2>${t('team_h')}</h2><p class="hint">${t('team_p')}</p>
+<div class="fields">
+<div><label>${t('name')}<input id="f_name"></label></div><div><label>${t('role')}<input id="f_role"></label></div>
+<div><label>${t('gross')}<input id="f_gross" type="number" min="0" step="500"></label></div>
+<div><label>${t('prime')}<input id="f_prime" type="number" min="0" step="500"></label></div><div><label>${t('indem')}<input id="f_indem" type="number" min="0" step="500"></label></div><div><label>${t('rib')}<input id="f_rib" dir="ltr"></label></div><div><label>${t('cnasNo')}<input id="f_cnas" dir="ltr" inputmode="numeric"></label></div>
+<div><label>${t('type')}<select id="f_type" onchange="f_end.disabled=this.value!=='CDD'"><option value="CDI">CDI · ${t('permanent')}</option><option value="CDD">CDD · ${t('fixed')}</option></select></label></div>
+<div><label>${t('start')}<input id="f_start" type="date" value="${iso(new Date())}"></label></div>
+<div><label>${t('end')}<input id="f_end" type="date" disabled></label></div>
+<div><button class="btn p" onclick="addEmp()">${t('add')}</button></div></div>
+${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('name')}</th><th>${t('role')}</th><th class="r">${t('g')}</th><th>${t('type')}</th><th>${t('start')}</th><th>${t('end')}</th><th>${t('mat')}</th><th></th><th></th></tr></thead><tbody>
+${S.emps.map(e=>`<tr><td>${av(e.name)}${esc(e.name)}</td><td>${esc(e.role)}</td><td class="r">${fmt(e.gross)}</td><td><span class="pill ${e.type==='CDD'&&e.end&&diff(e.end)<=15?'w':''}">${e.type}</span></td><td>${fdate(e.start)}</td><td>${e.end?fdate(e.end):'—'}</td><td>${cd(e)}</td><td><button class="btn" onclick="badge(${e.id})">QR</button></td><td><button class="btn x" onclick="delEmp(${e.id})">${t('del')}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${t('noEmp')}</div>`}`}
+
+function vPay(){let T0={g:0,c:0,x:0,i:0,n:0,e:0};
+ const rows=S.emps.map(e=>{const s=slip(e);T0.g+=e.gross;T0.c+=s.cnas;T0.x+=s.tax;T0.i+=s.irg;T0.n+=s.net;T0.e+=s.er;
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td class="r">${fmt(e.gross)}</td><td class="r">${fmt(s.cnas)}</td><td class="r">${fmt(s.tax)}</td><td class="r">${fmt(s.irg)}</td><td class="r net">${fmt(s.net)}<div class="split"><i style="width:${s.net/e.gross*100}%;background:var(--brand)"></i><i style="width:${s.cnas/e.gross*100}%;background:var(--accent)"></i><i style="width:${s.irg/e.gross*100}%;background:var(--warn)"></i></div></td><td class="r">${fmt(s.er)}</td></tr>`}).join('');
+ return `<h2>${t('pay_h')}</h2><p class="hint">${t('pay_p')}</p>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th class="r">${t('g')}</th><th class="r">${t('cnas')}</th><th class="r">${t('tax')}</th><th class="r">${t('irg')}</th><th class="r">${t('netp')}</th><th class="r">${t('er')}</th></tr></thead><tbody>${rows}</tbody>
+<tfoot><tr><td>${t('total')}</td><td class="r">${fmt(T0.g)}</td><td class="r">${fmt(T0.c)}</td><td class="r">${fmt(T0.x)}</td><td class="r">${fmt(T0.i)}</td><td class="r net">${fmt(T0.n)}</td><td class="r">${fmt(T0.e)}</td></tr></tfoot></table></div><p class="note">${t('pay_note')}</p>`:`<div class="empty">${t('noEmp')}</div>`}`}
+
+function vLeaveB(){if(!S.emps.length)return `<div class="empty">${t('noEmp')}</div>`;
+ const sorted=[...S.leaves].sort((a,b)=>b.from.localeCompare(a.from));
+ return `<h2>${t('l_h')}</h2><p class="hint">${t('l_p')}</p>
+<div class="fields"><div><label>${t('emp')}<select id="l_emp">${empOpts()}</select></label></div>
+<div><label>${t('kind')}<select id="l_kind"><option value="conge">${t('conge')}</option><option value="maladie">${t('maladie')}</option><option value="absence">${t('absence')}</option></select></label></div>
+<div><label>${t('from')}<input id="l_from" type="date" value="${iso(new Date())}"></label></div>
+<div><label>${t('to')}<input id="l_to" type="date" value="${iso(new Date())}"></label></div>
+<div><button class="btn p" onclick="addLeave()">${t('add')}</button></div></div>
+<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('bal')}</th><th class="r"></th></tr></thead><tbody>
+${S.emps.map(e=>{const b=balance(e.id);return `<tr><td>${av(e.name)}${esc(e.name)}</td><td><div class="bar" role="img" aria-label="${b}/30"><i style="width:${Math.max(0,Math.min(100,(30-b)/30*100))}%"></i></div></td><td class="r">${fmt(30-b)} ${t('used')} · ${fmt(b)} ${t('left')}</td></tr>`}).join('')}</tbody></table></div>
+<h2 style="margin-top:20px">${t('hist')}</h2>
+<div class="scroll"><table><tbody>${sorted.map(l=>{const e=S.emps.find(x=>x.id===l.eid);return `<tr><td>${e?esc(e.name):'—'}</td><td><span class="pill ${l.kind==='absence'?'w':''}">${t(l.kind)}</span></td><td>${fdate(l.from)} → ${fdate(l.to)}</td><td class="r">${fmt(workdays(l.from,l.to))} ${t('days')}</td><td class="r"><button class="btn x" onclick="delLeave(${l.id})">${t('del')}</button></td></tr>`}).join('')}</tbody></table></div>`}
+
+function vRem(){const R=reminders();return `<h2>${t('r_h')}</h2><p class="hint">${t('r_p')}</p>${R.length?R.map(r=>`<div class="rem"><span class="ic ${r.w?'w':''}">${r.w?'!':'i'}</span><div>${esc(r.x)}</div></div>`).join(''):`<div class="empty">${t('noRem')}</div>`}`}
+
+function render(){head();view.innerHTML={team:vTeam,pay:vPay,leave:vLeave,rem:vRem}[tab]()}
+function go(k){tab=k;render()}
+function toggleLang(){lang=lang==='fr'?'ar':'fr';render()}
+function addEmp(){const n=f_name.value.trim(),g=+f_gross.value;if(!n||!g){f_name.focus();return}
+ const ty=f_type.value;S.emps.push({id:Date.now(),name:n,role:f_role.value.trim(),gross:g,type:ty,start:f_start.value,end:ty==='CDD'?f_end.value:''});save();render()}
+function delEmp(id){S.emps=S.emps.filter(e=>e.id!==id);S.leaves=S.leaves.filter(l=>l.eid!==id);save();render()}
+function addLeave(){const a=l_from.value,b=l_to.value;if(!a||!b||b<a)return;S.leaves.push({id:Date.now(),eid:+l_emp.value,kind:l_kind.value,from:a,to:b});save();render()}
+function delLeave(id){S.leaves=S.leaves.filter(l=>l.id!==id);save();render()}
+const IN={
+fr:{skip:'Passer',next:'Suivant',start:'Commencer',lang:'العربية',s:[
+{h:'WADIFA',p:'Simplifiez vos RH, propulsez votre entreprise.',logo:1},
+{h:'La RH à la main coûte cher',p:'Excel, papier, paie calculée à la main : erreurs, oublis et temps perdu pour le gérant.',chs:['Fichiers Excel','Papier','Paie manuelle']},
+{h:'Tout dans une seule application',p:'Locale, bilingue et conforme à la réglementation algérienne.',tiles:[['💵','Paie'],['🗓️','Congés'],['📄','Contrats'],['🔔','Rappels']]},
+{h:'Abordable pour chaque PME',p:'Sans investissement initial, un abonnement mensuel simple.',price:'DA / employé / mois'}]},
+ar:{skip:'تخطّي',next:'التالي',start:'ابدأ',lang:'Français',s:[
+{h:'وظيفة',p:'بسّط إدارة الموارد البشرية، وانطلق بمؤسستك.',logo:1},
+{h:'الإدارة اليدوية تكلّفك الكثير',p:'إكسل وورق وأجور محسوبة باليد: أخطاء ونسيان ووقت ضائع على المسيّر.',chs:['ملفات إكسل','الورق','أجور يدوية']},
+{h:'كل شيء في تطبيق واحد',p:'محلي وثنائي اللغة وموافق للتشريع الجزائري.',tiles:[['💵','الأجور'],['🗓️','العطل'],['📄','العقود'],['🔔','التنبيهات']]},
+{h:'بثمن مناسب لكل مؤسسة',p:'بدون استثمار أولي، اشتراك شهري بسيط.',price:'دج / موظف / شهر'}]}};
+let ii=0;
+function drawIntro(){const c=IN[lang],s=c.s[ii];
+ stage.innerHTML=(s.logo?`<div class="bl">W</div>`:'')+`<h3 class="ih">${s.h}</h3><p>${s.p}</p>`+(s.chs?`<div class="chs">${s.chs.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+(s.tiles?`<div class="tiles">${s.tiles.map(x=>`<div class="tile"><em>${x[0]}</em>${x[1]}</div>`).join('')}</div>`:'')+(s.price?`<div class="price"><b>300</b>${s.price}</div>`:'');
+ dots.innerHTML=c.s.map((_,i)=>`<i class="${i===ii?'on':''}"></i>`).join('');
+ nxt.textContent=ii===c.s.length-1?c.start:c.next;skip.textContent=c.skip;ilang.textContent=c.lang;skip.style.visibility=ii===c.s.length-1?'hidden':'visible'}
+function nextIntro(){if(ii>=IN[lang].s.length-1){endIntro();return}ii++;drawIntro()}
+function introLang(){lang=lang==='fr'?'ar':'fr';render();drawIntro()}
+function endIntro(){intro.classList.add('out');setTimeout(()=>{intro.style.display='none'},520)}
+function showIntro(){ii=0;intro.style.display='flex';intro.offsetWidth;intro.classList.remove('out');drawIntro()}
+Object.assign(T.fr,{gateH:'Qui êtes-vous ?',mgr:'Espace gérant',mgrP:'Valider les congés, gérer paie et contrats',lock:'Réservé au propriétaire du compte',wrk:'Espace employé',wrkP:'Demander un congé et suivre la réponse',enter:'Entrer',pending:'Demandes en attente',approve:'Accepter',reject:'Refuser',st_pending:'En attente',st_approved:'Acceptée',st_rejected:'Refusée',mine:'Mes congés',send:'Envoyer la demande',hi:'Bonjour',switch:'Changer d’espace',myreq:'Mes demandes',noPend:'Aucune demande en attente.',noReq:'Aucune demande pour le moment.',denied:'Action refusée : demandez l’accès Contributeur au propriétaire.',sent:'Demande envoyée au gérant.',demo:'Charger des exemples',noEmpG:'Le gérant doit d’abord ajouter les employés',newReq:n=>`Nouvelle demande de congé de ${n}`,r_pq:(n,k,d)=>`${n} attend votre réponse : ${k}, ${d} jour(s).`});
+Object.assign(T.ar,{gateH:'من أنت؟',mgr:'فضاء المسيّر',mgrP:'قبول العطل وإدارة الأجور والعقود',lock:'مخصص لصاحب الحساب',wrk:'فضاء العامل',wrkP:'اطلب عطلة وتابع الرد',enter:'دخول',pending:'طلبات في الانتظار',approve:'قبول',reject:'رفض',st_pending:'في الانتظار',st_approved:'مقبولة',st_rejected:'مرفوضة',mine:'عطلي',send:'إرسال الطلب',hi:'مرحباً',switch:'تغيير الفضاء',myreq:'طلباتي',noPend:'لا توجد طلبات في الانتظار.',noReq:'لا توجد طلبات حالياً.',denied:'العملية مرفوضة: اطلب من المالك صلاحية مساهم.',sent:'تم إرسال الطلب إلى المسيّر.',demo:'تحميل أمثلة',noEmpG:'على المسيّر أن يضيف الموظفين أولاً',newReq:n=>`طلب عطلة جديد من ${n}`,r_pq:(n,k,d)=>`${n} ينتظر ردّك: ${k}، ${d} يوم.`});
+let role=null,ME=0,db=null,usr=null,gateMode=0,got=0;
+const persist=()=>{try{localStorage.setItem('wadifa',JSON.stringify(S))}catch(e){}};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+async function initDb(){try{usr=await claude.use('user');db=await claude.use('db')}catch(e){}
+ if(!db)return;S={emps:[],leaves:[],att:[],meta:{}};
+ const rows=s=>s.docs.map(d=>({...d.data(),id:+d.id}));
+ db.collection('emps').onSnapshot(s=>{S.emps=rows(s);sync()},()=>{});
+ db.collection('leaves').onSnapshot(s=>{const n=rows(s),om=new Map(S.leaves.map(l=>[l.id,l.status]));
+  if(got)n.forEach(l=>{if(role==='mgr'&&!om.has(l.id)&&l.status==='pending'){const e=S.emps.find(x=>x.id===l.eid);toast(T[lang].newReq(e?e.name:''))}
+   if(role==='wrk'&&l.eid===ME&&om.get(l.id)==='pending'&&l.status!=='pending')toast(t('st_'+l.status))});
+  got=1;S.leaves=n;sync()},()=>{})}
+function sync(){if(gateMode)drawGate();else if(role)render()}
+function head(){if(role==='wrk')headW();else headM();sw.textContent=t('switch')}
+function headW(){const e=S.emps.find(x=>x.id===ME)||{name:''},b=balance(ME),pn=S.leaves.filter(l=>l.eid===ME&&l.status==='pending').length;
+ tag.textContent=t('tag');document.getElementById('lang').textContent=t('lang');
+ kpis.innerHTML=`<div class="hero"><div class="hg"><div><div class="lab">${t('hi')}</div><div class="big" style="font-size:clamp(28px,6vw,42px)">${esc(e.name)}</div><div class="comp"><i style="flex:${Math.max(30-b,.01)};background:#F2B134"></i><i style="flex:${Math.max(b,.01)};background:#7DF0C4"></i></div><div class="leg"><span><b style="background:#7DF0C4"></b>${t('left')} ${fmt(b)}</span><span><b style="background:#F2B134"></b>${t('used')} ${fmt(30-b)}</span></div></div><div class="chips"><div class="chip gold"><b>${fmt(pn)}</b><span>${t('st_pending')}</span></div></div></div></div>`;
+ tabs.innerHTML=[['badge','myBadge'],['mysal','mySal'],['mine','mine'],['notif','tab_notif']].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" onclick="go('${k}')">${t(l)}${k==='notif'&&NC()?`<span class="n">${NC()}</span>`:''}</button>`).join('')}
+function reminders(){const R=remindersB();S.leaves.filter(l=>l.status==='pending').forEach(l=>{const e=S.emps.find(x=>x.id===l.eid);if(e)R.push({w:1,k:-5000,x:T[lang].r_pq(e.name,t(l.kind),workdays(l.from,l.to))})});return R.sort((a,b)=>a.k-b.k)}
+function vLeave(){const P=S.leaves.filter(l=>l.status==='pending');
+ return `<h2>${t('pending')}</h2>`+(P.length?P.map(l=>{const e=S.emps.find(x=>x.id===l.eid),nm=e?e.name:'—';return `<div class="rem">${av(nm)}<div style="flex:1;min-width:180px">${esc(nm)}<div class="tag">${t(l.kind)} · ${fdate(l.from)} → ${fdate(l.to)} · ${fmt(workdays(l.from,l.to))} ${t('days')}${e?' · '+t('bal')+' '+fmt(balance(e.id)):''}</div></div><button class="btn p" onclick="decide(${l.id},'approved')">${t('approve')}</button><button class="btn x" onclick="decide(${l.id},'rejected')">${t('reject')}</button></div>`}).join(''):`<div class="empty">${t('noPend')}</div>`)+'<div style="height:18px"></div>'+vLeaveB()}
+function vMine(){const mine=S.leaves.filter(l=>l.eid===ME).sort((a,b)=>b.from.localeCompare(a.from));
+ return `<h2>${t('mine')}</h2><p class="hint">${t('l_p')}</p><div class="fields"><div><label>${t('kind')}<select id="r_kind"><option value="conge">${t('conge')}</option><option value="maladie">${t('maladie')}</option></select></label></div><div><label>${t('from')}<input id="r_from" type="date" oninput="pv()" value="${iso(new Date())}"></label></div><div><label>${t('to')}<input id="r_to" type="date" oninput="pv()" value="${iso(new Date())}"></label></div><div><button class="btn p" onclick="addLeave()">${t('send')}</button> <span id="pvE" class="tag"></span></div></div><h2>${t('myreq')}</h2>`+(mine.length?`<div class="scroll"><table><tbody>${mine.map(l=>`<tr><td><span class="pill ${l.status==='rejected'?'w':l.status==='pending'?'a':''}">${t('st_'+(l.status||'approved'))}</span></td><td>${t(l.kind)}</td><td>${fdate(l.from)} → ${fdate(l.to)}</td><td class="r">${fmt(workdays(l.from,l.to))} ${t('days')}</td><td class="r">${l.status==='pending'?`<button class="btn x" onclick="delLeave(${l.id})">${t('del')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${t('noReq')}</div>`)}
+function pv(){const a=r_from.value,b=r_to.value;pvE.textContent=a&&b&&b>=a?fmt(workdays(a,b))+' '+t('days'):''}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';if(!role)return;head();
+ if(role==='wrk'){view.innerHTML=vMine();return}
+ view.innerHTML=(db&&!S.emps.length&&tab==='team'?`<p><button class="btn" onclick="seedDemo()">${t('demo')}</button></p>`:'')+{team:vTeam,pay:vPay,leave:vLeave,rem:vRem}[tab]()}
+function seedDemo(){[['Amina Cherif','Comptable',62000,'CDI',''],['Yacine Mebarki','Serveur',38000,'CDD',addD(40)],['Sofiane Haddad','Livreur',32000,'CDI','']].forEach((r,i)=>{const id=Date.now()+i;db.collection('emps').doc(String(id)).set({id,name:r[0],role:r[1],gross:r[2],type:r[3],start:'2025-01-01',end:r[4]}).catch(()=>toast(t('denied')))})}
+function addEmp(){const n=f_name.value.trim(),g=+f_gross.value;if(!n||!g){f_name.focus();return}
+ const ty=f_type.value,e={id:Date.now(),name:n,role:f_role.value.trim(),gross:g,type:ty,start:f_start.value,end:ty==='CDD'?f_end.value:'',prime:+f_prime.value||0,indem:+f_indem.value||0,rib:f_rib.value.trim(),code:newCode()};
+ if(db)db.collection('emps').doc(String(e.id)).set(e).catch(()=>toast(t('denied')));else{S.emps.push(e);persist();render()}badgeE(e)}
+function delEmp(id){if(db){db.collection('emps').doc(String(id)).delete().catch(()=>toast(t('denied')));S.leaves.filter(l=>l.eid===id).forEach(l=>db.collection('leaves').doc(String(l.id)).delete())}else{S.emps=S.emps.filter(e=>e.id!==id);S.leaves=S.leaves.filter(l=>l.eid!==id);persist();render()}}
+function addLeave(){const w=role==='wrk',a=(w?r_from:l_from).value,b=(w?r_to:l_to).value;if(!a||!b||b<a)return;
+ const l={id:Date.now(),eid:w?ME:+l_emp.value,kind:(w?r_kind:l_kind).value,from:a,to:b,status:w?'pending':'approved'};
+ if(db)db.collection('leaves').doc(String(l.id)).set(l).then(()=>w&&toast(t('sent'))).catch(()=>toast(t('denied')));else{S.leaves.push(l);persist();render();w&&toast(t('sent'))}}
+function delLeave(id){if(db)db.collection('leaves').doc(String(id)).delete().catch(()=>toast(t('denied')));else{S.leaves=S.leaves.filter(l=>l.id!==id);persist();render()}}
+function decide(id,st){if(db)db.collection('leaves').doc(String(id)).update({status:st}).catch(()=>toast(t('denied')));else{const l=S.leaves.find(x=>x.id===id);if(l)l.status=st;persist();render()}}
+async function drawGate(){let can=true;try{can=usr?(await usr.canEdit())!==false:true}catch(e){}
+ const c=T[lang],o=S.emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
+ stage.innerHTML=`<div class="bl">W</div><h3 class="ih">${c.gateH}</h3><div class="roles"><button class="role" ${can?'':'disabled'} onclick="enter('mgr')"><em>🧑‍💼</em><b>${c.mgr}</b><span>${can?c.mgrP:c.lock}</span></button><div class="role"><em>👷</em><b>${c.wrk}</b><span>${o?c.wrkP:c.noEmpG}</span>${o?`<input id="g_n" placeholder="${c.name}" autocomplete="off"><input id="g_c" placeholder="${c.mat}" dir="ltr" autocomplete="off"><button class="btn p" onclick="enter('wrk')">${c.enter}</button>`:''}</div></div>`;
+ dots.innerHTML='';ilang.textContent=IN[lang].lang}
+function gateUI(){gateMode=1;ifoot.style.display='none';skip.style.visibility='hidden';drawGate()}
+function endIntro(){gateUI()}
+function switchRole(){intro.style.display='flex';intro.offsetWidth;intro.classList.remove('out');gateUI()}
+function enter(r){if(r==='wrk'){const n=g_n.value.trim().toLowerCase(),c=g_c.value.trim().toUpperCase(),e=S.emps.find(x=>x.name.trim().toLowerCase()===n&&cd(x).toUpperCase()===c);if(!e){toast(t('wrongLogin'));return}ME=e.id;try{localStorage.setItem('wlast',JSON.stringify({n:e.name,c:cd(e)}))}catch(x){}}role=r;gateMode=0;tab=r==='mgr'?(S.leaves.some(l=>l.status==='pending')?'leave':'team'):'badge';intro.classList.add('out');setTimeout(()=>{intro.style.display='none'},520);render()}
+function introLang(){lang=lang==='fr'?'ar':'fr';render();gateMode?drawGate():drawIntro()}
+function showIntro(){gateMode=0;ifoot.style.display='';ii=0;intro.style.display='flex';intro.offsetWidth;intro.classList.remove('out');drawIntro()}
+
+Object.assign(T.fr,{tab_att:'Pointage',tab_bank:'Virements',tab_decl:'Déclarations',mat:'Matricule',rib:'RIB / compte bancaire',prime:'Primes (DA)',indem:'Indemnités panier/transport (DA)',abs:'Retenue absences',slip:'Bulletin de paie',print:'Imprimer',close:'Fermer',scan:'Ouvrir le scanner QR',punch:'Pointer',in:'Entrée',out:'Sortie',inT:'Arrivée',outT:'Départ',noAtt:'Aucun pointage aujourd’hui.',att_h:'Pointage par QR',att_p:'Scannez le badge QR du salarié à l’entrée et à la sortie, ou saisissez son matricule. Vous êtes notifié avec l’heure.',pres:'Présent',gone:'Parti',worked:'Durée',bank_h:'Virement des salaires',bank_p:'Net à virer et RIB de chaque salarié. Copiez l’ordre de virement pour votre banque, puis marquez comme payé.',copy:'Copier l’ordre de virement',copied:'Copié',paid:'Payé',markPaid:'Marquer payé',decl_h:'Déclarations CNAS et impôts',decl_p:'Montants du mois à déclarer. Les échéances sont indicatives : vérifiez avec votre comptable ou votre agence CNAS.',due:'échéance',declared:'Déclaré',markDecl:'Marquer déclaré',wrongLogin:'Nom ou matricule incorrect. Demandez au service RH de vous enregistrer.',camErr:'Caméra indisponible : saisissez le matricule.',myBadge:'Mon badge QR',mySal:'Mon salaire',badge_p:'Présentez ce QR à l’entrée de l’entreprise pour enregistrer votre arrivée et votre départ.',today:'Aujourd’hui',base_note:'Retenue absences = brut ÷ 22 jours. Primes soumises à CNAS et IRG ; indemnités exonérées.'});
+Object.assign(T.ar,{tab_att:'الحضور',tab_bank:'التحويلات',tab_decl:'التصريحات',mat:'رقم التسجيل',rib:'الحساب البنكي (RIB)',prime:'المنح (دج)',indem:'تعويضات السلة والنقل (دج)',abs:'خصم الغيابات',slip:'كشف الراتب',print:'طباعة',close:'إغلاق',scan:'فتح ماسح QR',punch:'تسجيل',in:'دخول',out:'خروج',inT:'الدخول',outT:'الخروج',noAtt:'لا توجد تسجيلات اليوم.',att_h:'الحضور برمز QR',att_p:'امسح رمز QR الخاص بالعامل عند الدخول والخروج، أو أدخل رقم تسجيله. يصلك إشعار مع الساعة.',pres:'حاضر',gone:'غادر',worked:'المدة',bank_h:'تحويل الأجور',bank_p:'صافي الأجر والحساب البنكي لكل عامل. انسخ أمر التحويل وسلّمه لبنكك ثم علّم "مدفوع".',copy:'نسخ أمر التحويل',copied:'تم النسخ',paid:'مدفوع',markPaid:'تعليم كمدفوع',decl_h:'التصريح بالضمان الاجتماعي والضرائب',decl_p:'مبالغ الشهر الواجب التصريح بها. الآجال إرشادية، تحقق منها مع محاسبك أو وكالة الضمان.',due:'الأجل',declared:'تم التصريح',markDecl:'تعليم كمصرَّح',wrongLogin:'الاسم أو رقم التسجيل غير صحيح. اطلب من مصلحة الموارد البشرية تسجيلك.',camErr:'الكاميرا غير متاحة: أدخل رقم التسجيل يدويًا.',myBadge:'رمزي QR',mySal:'أجري',badge_p:'اعرض هذا الرمز عند مدخل الشركة لتسجيل دخولك وخروجك.',today:'اليوم',base_note:'خصم الغياب = الأجر الخام ÷ 22 يوم. المنح تخضع للضمان والضريبة؛ التعويضات معفاة.'});
+const cd=e=>e.code||'W'+(1000+e.id%9000);
+const newCode=()=>{let c;do c='W'+(1000+Math.floor(Math.random()*9000));while(S.emps.some(x=>cd(x)===c));return c};
+const ld=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mk=()=>ld(Date.now()).slice(0,7),LA=new Set();
+const hm=ts=>new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const todayAtt=id=>S.att.filter(a=>a.eid===id&&ld(a.ts)===ld(Date.now())).sort((a,b)=>a.ts-b.ts);
+const worked=a=>{let s=0,i=null;a.forEach(x=>{if(x.kind==='in')i=x.ts;else if(i){s+=x.ts-i;i=null}});return Math.round(s/6e4)};
+const hh=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+function absD(e){const m=mk();let n=0;S.leaves.forEach(l=>{if(l.eid===e.id&&l.kind==='absence'&&l.status!=='rejected'&&l.status!=='pending')for(let d=new Date(l.from);d<=new Date(l.to);d.setDate(d.getDate()+1))if(ld(d).slice(0,7)===m&&!DOW_OFF.includes(d.getDay()))n++});return n}
+function slip(e){const ab=absD(e),ded=Math.round(e.gross/22*ab),pr=+e.prime||0,ind=+e.indem||0,gr=e.gross-ded+pr,cnas=gr*.09,tax=gr-cnas,i=irg(tax);return{ab,ded,pr,ind,gr,gross0:e.gross,cnas,tax,irg:i,net:tax-i+ind,er:gr*.26}}
+function lines(e){const s=slip(e),r=(a,b)=>`<tr><td>${a}</td><td class="r">${fmt(b)} DA</td></tr>`;return r(t('g'),s.gross0)+(s.ab?r(`${t('abs')} (${s.ab} ${t('days')})`,-s.ded):'')+(s.pr?r(t('prime'),s.pr):'')+r(t('cnas'),-s.cnas)+r(t('irg'),-s.irg)+(s.ind?r(t('indem'),s.ind):'')+`<tr><td><b>${t('netp')}</b></td><td class="r net">${fmt(s.net)} DA</td></tr>`}
+function mkSl(h){closeSl();const d=document.createElement('div');d.id='sl';d.className='ov';d.innerHTML=`<div class="card">${h}</div>`;document.body.appendChild(d)}
+function closeSl(){const d=document.getElementById('sl');if(d)d.remove()}
+const acts=x=>`<div class="acts noprint">${x}<button class="btn" onclick="closeSl()">${t('close')}</button></div>`;
+function bull(id){const e=S.emps.find(x=>x.id===id);if(!e)return;const m=new Date().toLocaleDateString(LOC(),{month:'long',year:'numeric'});
+ mkSl(`<h2>${t('slip')} · ${m}</h2><p>${esc(e.name)} · ${esc(e.role||'')} · ${t('mat')} ${cd(e)}</p><table><tbody>${lines(e)}</tbody></table><p class="note">${t('er')}: ${fmt(slip(e).er)} DA</p>${acts(`<button class="btn p" onclick="window.print()">${t('print')}</button>`)}`)}
+function qrDraw(e){const q=document.getElementById('qr');if(q&&e&&window.QRCode)new QRCode(q,{text:`WADIFA|${e.id}|${cd(e)}`,width:200,height:200})}
+function badge(id){const e=S.emps.find(x=>x.id===id);if(!e)return;mkSl(`<div style="text-align:center"><h2>${esc(e.name)}</h2><div>${t('mat')}: <b>${cd(e)}</b></div><div id="qr" style="display:inline-block;margin:14px;padding:10px;background:#fff"></div></div>${acts(`<button class="btn p" onclick="window.print()">${t('print')}</button>`)}`);qrDraw(e)}
+function punch(eid){const e=S.emps.find(x=>x.id===eid);if(!e)return;const l=todayAtt(eid).pop(),a={id:Date.now(),eid,kind:l&&l.kind==='in'?'out':'in',ts:Date.now()};LA.add(a.id);
+ if(db)db.collection('att').doc(String(a.id)).set(a).catch(()=>toast(t('denied')));else{S.att.push(a);persist();render()}
+ toast(`${e.name} · ${t(a.kind)} ${hm(a.ts)}`)}
+function manual(){const c=m_code.value.trim().toUpperCase(),e=S.emps.find(x=>cd(x).toUpperCase()===c);if(!e){toast(t('wrongLogin'));return}punch(e.id)}
+let stream=null,scanOn=0,lastC='',lastT=0;
+async function openScan(){mkSl(`<video id="sv" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><p class="tag" id="sm"></p>${acts('').replace('closeSl()','closeScan()')}`);
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});sv.srcObject=stream;await sv.play();scanOn=1;scanLoop()}catch(e){sm.textContent=t('camErr')}}
+function scanLoop(){if(!scanOn)return;const v=document.getElementById('sv');if(v&&v.readyState>=2&&window.jsQR){const c=document.createElement('canvas'),w=c.width=v.videoWidth,h=c.height=v.videoHeight,x=c.getContext('2d');x.drawImage(v,0,0);const r=jsQR(x.getImageData(0,0,w,h).data,w,h);if(r&&r.data)onScan(r.data)}setTimeout(scanLoop,250)}
+function onScan(d){const p=d.split('|');if(p[0]!=='WADIFA')return;const e=S.emps.find(x=>x.id===+p[1]&&cd(x)===p[2]);if(!e||(d===lastC&&Date.now()-lastT<6000))return;lastC=d;lastT=Date.now();punch(e.id);document.getElementById('sm').textContent='✓ '+e.name}
+function closeScan(){scanOn=0;if(stream)stream.getTracks().forEach(k=>k.stop());stream=null;closeSl()}
+function setM(k,v){S.meta[k]=v;if(db)db.collection('meta').doc(k).set({v}).catch(()=>toast(t('denied')));else{persist();render()}}
+function initDb2(){if(!db)return;MR=0;let first=1;
+ db.collection('att').onSnapshot(s=>{const n=s.docs.map(d=>({...d.data(),id:+d.id})),old=new Set(S.att.map(a=>a.id));
+  if(!first&&role==='mgr')n.forEach(a=>{if(!old.has(a.id)&&!LA.has(a.id)&&Date.now()-a.ts<60000){const e=S.emps.find(x=>x.id===a.eid);notif(e?e.name:'',`${t(a.kind)} ${hm(a.ts)}`)}});
+  first=0;S.att=n;sync()},()=>{});
+ db.collection('meta').onSnapshot(s=>{S.meta={};s.docs.forEach(d=>S.meta[d.id]=d.data().v);MR=1;sync()},()=>{MR=1})}
+function vPay(){const Z={n:0};const rows=S.emps.map(e=>{const s=slip(e);Z.n+=s.net;return `<tr><td>${av(e.name)}${esc(e.name)}</td><td class="r">${fmt(s.gross0)}</td><td class="r">${s.ded?'−'+fmt(s.ded):'—'}</td><td class="r">${fmt(s.pr)}</td><td class="r">${fmt(s.cnas)}</td><td class="r">${fmt(s.irg)}</td><td class="r">${fmt(s.ind)}</td><td class="r net">${fmt(s.net)}</td><td><button class="btn" onclick="bull(${e.id})">${t('slip')}</button></td></tr>`}).join('');
+ return `<h2>${t('pay_h')}</h2><p class="hint">${t('pay_p')}</p>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th class="r">${t('g')}</th><th class="r">${t('abs')}</th><th class="r">${t('prime')}</th><th class="r">${t('cnas')}</th><th class="r">${t('irg')}</th><th class="r">${t('indem')}</th><th class="r">${t('netp')}</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="7">${t('total')}</td><td class="r net">${fmt(Z.n)}</td><td></td></tr></tfoot></table></div><p class="note">${t('base_note')} ${t('pay_note')}</p>`:`<div class="empty">${t('noEmp')}</div>`}`}
+function vBank(){const k=mk();return `<h2>${t('bank_h')}</h2><p class="hint">${t('bank_p')}</p>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('rib')}</th><th class="r">${t('netp')}</th><th></th></tr></thead><tbody>${S.emps.map(e=>`<tr><td>${av(e.name)}${esc(e.name)}</td><td dir="ltr">${esc(e.rib||'—')}</td><td class="r net">${fmt(slip(e).net)}</td><td class="r">${S.meta[k+'_p_'+e.id]?`<span class="pill">${t('paid')}</span>`:`<button class="btn p" onclick="setM('${k}_p_${e.id}',Date.now())">${t('markPaid')}</button>`}</td></tr>`).join('')}</tbody></table></div><p><button class="btn" onclick="copyBank()">${t('copy')}</button></p>`:`<div class="empty">${t('noEmp')}</div>`}`}
+function copyBank(){const x=S.emps.map(e=>`${e.name};${e.rib||''};${Math.round(slip(e).net)}`).join('\n');try{navigator.clipboard.writeText(x).then(()=>toast(t('copied')))}catch(e){}}
+function vDecl(){const k=mk();let c=0,i=0;S.emps.forEach(e=>{const s=slip(e);c+=s.cnas+s.er;i+=s.irg});const n=new Date(),fd=d=>fdate(ld(d));
+ const row=(id,ic,lab,amt,due)=>`<div class="rem"><span class="ic">${ic}</span><div style="flex:1"><b>${lab}</b><div class="tag">${fmt(amt)} DA · ${t('due')} ${fd(due)}</div></div>${S.meta[k+'_d_'+id]?`<span class="pill">${t('declared')}</span>`:`<button class="btn p" onclick="setM('${k}_d_${id}',1)">${t('markDecl')}</button>`}</div>`;
+ return `<h2>${t('decl_h')}</h2><p class="hint">${t('decl_p')}</p>${row('c','🏛️','CNAS · 9 % + 26 %',c,new Date(n.getFullYear(),n.getMonth()+2,0))}${row('i','🧾','IRG · G50',i,new Date(n.getFullYear(),n.getMonth()+1,20))}`}
+function vAtt(){const rows=S.emps.map(e=>{const a=todayAtt(e.id),i=a.find(x=>x.kind==='in'),o=[...a].reverse().find(x=>x.kind==='out'),l=a[a.length-1];
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td>${i?hm(i.ts):'—'}</td><td>${o?hm(o.ts):'—'}</td><td>${worked(a)?hh(worked(a)):'—'}</td><td>${l?`<span class="pill ${l.kind==='in'?'':'a'}">${t(l.kind==='in'?'pres':'gone')}</span>`:'—'}</td></tr>`}).join('');
+ return `<h2>${t('att_h')}</h2><p class="hint">${t('att_p')}</p><div class="fields"><div><button class="btn p" onclick="openScan()">${t('scan')}</button> <button class="btn" onclick="gateQR()">${t('gateQ')}</button></div><div><label>${t('mat')}<input id="m_code" dir="ltr"></label></div><div><button class="btn" onclick="manual()">${t('punch')}</button></div></div>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('inT')}</th><th>${t('outT')}</th><th>${t('worked')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">${t('noEmp')}</div>`}`}
+function vBadge(){const e=S.emps.find(x=>x.id===ME);if(!e)return'';const a=todayAtt(ME);return `<h2>${t('myBadge')}</h2><p class="hint">${t('badge_p')}</p><p><label class="btn p big2" style="display:block;text-align:center;cursor:pointer">📷 ${t('scanMe')}<input type="file" accept="image/*" capture="environment" hidden onchange="scanFile(this.files[0])"></label></p><p><button class="btn big2" onclick="openScan()">🎥 ${t('liveScan')}</button></p><div style="text-align:center"><div id="qr" style="display:inline-block;padding:10px;background:#fff;border-radius:12px"></div><div>${t('mat')}: <b>${cd(e)}</b></div></div><h2 style="margin-top:18px">${t('today')}</h2>${a.length?a.map(x=>`<div class="rem"><span class="ic">${x.kind==='in'?'→':'←'}</span><div>${t(x.kind)} · ${hm(x.ts)}</div></div>`).join(''):`<div class="empty">${t('noAtt')}</div>`}`}
+function vMySal(){const e=S.emps.find(x=>x.id===ME);if(!e)return'';return `<h2>${t('mySal')}</h2><p>${S.meta[mk()+'_p_'+ME]?`<span class="pill">✓ ${t('paidOn')} ${+S.meta[mk()+'_p_'+ME]>1e9?fdate(+S.meta[mk()+'_p_'+ME]):''}</span>`:`<span class="pill a">${t('notPaid')}</span>`}</p><p class="hint">${t('pay_note')}</p><div class="scroll"><table><tbody>${lines(e)}</tbody></table></div><p><button class="btn p" onclick="bull(${e.id})">${t('slip')}</button></p>`}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';if(!role)return;head();
+ if(role==='wrk'){chkPaid();view.innerHTML={badge:vBadge,mysal:vMySal,mine:vMine,notif:vNotif}[tab]();qrDraw(S.emps.find(x=>x.id===ME));return}
+ view.innerHTML=(db&&!S.emps.length&&tab==='team'?`<p><button class="btn" onclick="seedDemo()">${t('demo')}</button></p>`:'')+{team:vTeam,pay:vPay,att:vAtt,bank:vBank,decl:vDecl,leave:vLeave,rem:vRem}[tab]()}
+Object.assign(T.fr,{wLogin:'Entrez votre nom et le matricule donné par le service RH.',gateQ:'QR de l’entreprise',gateP:'Affichez ce QR à l’entrée : chaque employé le scanne depuis son espace pour pointer.',scanMe:'Scanner pour pointer (entrée / sortie)'});
+Object.assign(T.ar,{wLogin:'اكتب اسمك ورقم التسجيل الذي منحته لك مصلحة الموارد البشرية.',gateQ:'رمز QR للشركة',gateP:'اعرض هذا الرمز عند المدخل: يمسحه كل عامل من فضائه لتسجيل دخوله وخروجه.',scanMe:'امسح الرمز لتسجيل الدخول / الخروج'});
+let gStep=0;
+async function drawGate(){let can=true;try{can=usr?(await usr.canEdit())!==false:true}catch(e){}
+ const c=T[lang];
+ stage.innerHTML=gStep?`<div class="bl">👷</div><h3 class="ih">${c.wrk}</h3><p>${c.wLogin}</p><div class="roles" style="grid-template-columns:1fr"><div class="role"><input id="g_n" placeholder="${c.name}" autocomplete="off"><input id="g_c" placeholder="${c.mat}" dir="ltr" autocomplete="off"><button class="btn p" onclick="enter('wrk')">${c.enter}</button><button class="btn" onclick="gStep=0;drawGate()">←</button></div></div>`:`<div class="bl">W</div><h3 class="ih">${c.gateH}</h3><div class="roles"><button class="role" ${can?'':'disabled'} onclick="enter('mgr')"><em>🧑‍💼</em><b>${c.mgr}</b><span>${can?c.mgrP:c.lock}</span></button><button class="role" onclick="gStep=1;drawGate()"><em>👷</em><b>${c.wrk}</b><span>${c.wrkP}</span></button></div>`;
+ dots.innerHTML='';ilang.textContent=IN[lang].lang}
+function switchRole(){gStep=0;closeScan();role=null;intro.style.display='flex';intro.offsetWidth;intro.classList.remove('out');gateUI()}
+function badgeE(e){mkSl(`<div style="text-align:center"><h2>${esc(e.name)}</h2><div>${t('mat')}: <b style="font-size:22px">${cd(e)}</b></div><div id="qr" style="display:inline-block;margin:14px;padding:10px;background:#fff"></div></div>${acts(`<button class="btn p" onclick="window.print()">${t('print')}</button>`)}`);qrDraw(e)}
+function badge(id){const e=S.emps.find(x=>x.id===id);if(e)badgeE(e)}
+function gateQR(){mkSl(`<div style="text-align:center"><h2>${t('gateQ')}</h2><p class="hint">${t('gateP')}</p><div id="qr" style="display:inline-block;margin:14px;padding:10px;background:#fff"></div></div>${acts(`<button class="btn p" onclick="window.print()">${t('print')}</button>`)}`);new QRCode(document.getElementById('qr'),{text:'WADIFAGATE|company',width:220,height:220})}
+function onScan(d){const p=d.split('|');if(d===lastC&&Date.now()-lastT<6000)return;let e=null;
+ if(role==='wrk'){if(p[0]==='WADIFAGATE'||(p[0]==='WADIFA'&&+p[1]===ME))e=S.emps.find(x=>x.id===ME)}
+ else if(p[0]==='WADIFA')e=S.emps.find(x=>x.id===+p[1]&&cd(x)===p[2]);
+ if(!e)return;lastC=d;lastT=Date.now();punch(e.id);document.getElementById('sm').textContent='✓ '+e.name}
+Object.assign(T.fr,{paidN:'Salaire viré sur votre compte',paidOn:'Viré le',notPaid:'Virement en attente',notifOn:'Notifications activées',notifNo:'Notifications non autorisées par le navigateur'});
+Object.assign(T.ar,{paidN:'تم تحويل أجرك إلى حسابك',paidOn:'حُوّل في',notPaid:'التحويل في الانتظار',notifOn:'تم تفعيل الإشعارات',notifNo:'المتصفح لم يسمح بالإشعارات'});
+function beep(){const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},180)}
+function notif(title,body){toast(title+(body?' · '+body:''));try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}try{beep()}catch(e){}}
+async function askNotif(){try{const r=await Notification.requestPermission();toast(t(r==='granted'?'notifOn':'notifNo'))}catch(e){toast(t('notifNo'))}}
+function chkPaid(){const k=mk()+'_p_'+ME;if(!S.meta[k])return;let seen=0;try{seen=localStorage.getItem('wp_'+k);localStorage.setItem('wp_'+k,'1')}catch(e){}if(seen)return;const e=S.emps.find(x=>x.id===ME);notif(t('paidN'),e?fmt(slip(e).net)+' DA':'')}
+async function initInst(){try{const d=await claude.use('desktop');if(d&&d.install&&(await d.install.state())==='available'){inst.textContent='⬇ '+(lang==='ar'?'تثبيت':'Installer');inst.style.display='';inst.onclick=()=>d.install.request()}}catch(e){}}
+const LOC=()=>({ar:'ar-DZ',fr:'fr-FR',en:'en-GB'}[lang]),NX={ar:'fr',fr:'en',en:'ar'};
+Object.assign(T.fr,{lang:'English',tab_notif:'Notifications',notifH:'Mes notifications',notifOn2:'Activer les notifications',noNotif:'Aucune notification pour le moment.',enterBtn:'Entrée',gateSub:'Votre espace RH, simple et organisé',fe:['Paie','Congés','Pointage QR','Alertes']});
+Object.assign(T.ar,{lang:'Français',tab_notif:'الإشعارات',notifH:'إشعاراتي',notifOn2:'تفعيل الإشعارات',noNotif:'لا توجد إشعارات حالياً.',enterBtn:'دخول',gateSub:'فضاء الموارد البشرية الخاص بك، بسيط ومنظّم',fe:['الأجور','العطل','حضور QR','تنبيهات']});
+T.en=Object.assign({},T.fr,{tag:'Simplify your HR, power your business.',lang:'العربية',emps:'Employees',net:'Net payroll this month',sub:'Your WADIFA subscription',tab_team:'Team & contracts',tab_pay:'Payroll',tab_leave:'Leave & absences',tab_rem:'Reminders',tab_att:'Attendance',tab_bank:'Transfers',tab_decl:'Filings',tab_notif:'Notifications',
+team_h:'Team & contracts',team_p:'Add your employees with their contract. Contract deadlines feed the reminders.',name:'Name',role:'Position',gross:'Gross salary (DZD)',type:'Contract',start:'Start',end:'End (fixed-term)',add:'Add',del:'Delete',noEmp:'No employees yet. Add the first one above.',permanent:'Permanent',fixed:'Fixed-term',
+pay_h:'Monthly payroll',pay_p:'Automatic: employee CNAS 9% then IRG income tax per the monthly scale.',g:'Gross',cnas:'CNAS 9%',tax:'Taxable',irg:'IRG',netp:'Net',er:'Employer charges 26%',total:'Total',pay_note:'Indicative estimate based on the current IRG scale. Check with your accountant before paying.',
+l_h:'Leave & absences',l_p:'Annual entitlement: 30 working days. Friday and Saturday are not counted.',emp:'Employee',kind:'Reason',from:'From',to:'To',conge:'Annual leave',maladie:'Sick leave',absence:'Absence',days:'Days',bal:'Leave balance',used:'taken',left:'left',hist:'History',
+r_h:'Automatic reminders',r_p:'WADIFA watches important dates for you.',noRem:'Nothing to report right now.',r_cdd:(n,d)=>`${n}'s fixed-term contract ends in ${d} day(s). Renew it or give notice.`,r_cddx:n=>`${n}'s fixed-term contract has expired.`,r_leave:(n,d,k)=>`${n}: ${k} starting ${d}.`,r_bal:(n,d)=>`${n} has taken little leave: ${d} days still to plan.`,r_pay:d=>`Payroll closes in ${d} day(s).`,
+gateH:'Who are you?',mgr:'Manager area',mgrP:'Approve leave, run payroll and contracts',lock:'Reserved for the account owner',wrk:'Employee area',wrkP:'Pay, leave requests and QR clock-in',enter:'Enter',pending:'Pending requests',approve:'Approve',reject:'Reject',st_pending:'Pending',st_approved:'Approved',st_rejected:'Rejected',mine:'My leave',send:'Send request',hi:'Hello',switch:'Switch area',myreq:'My requests',noPend:'No pending requests.',noReq:'No requests yet.',denied:'Action denied: ask the owner for Contributor access.',sent:'Request sent to the manager.',demo:'Load examples',noEmpG:'The manager must add employees first',newReq:n=>`New leave request from ${n}`,r_pq:(n,k,d)=>`${n} awaits your answer: ${k}, ${d} day(s).`,
+mat:'Employee ID',rib:'Bank account (RIB)',prime:'Bonuses (DZD)',indem:'Meal/transport allowances (DZD)',abs:'Absence deduction',slip:'Payslip',print:'Print',close:'Close',scan:'Open QR scanner',punch:'Clock',in:'Check-in',out:'Check-out',inT:'Arrival',outT:'Departure',noAtt:'No clock-ins today.',att_h:'QR attendance',att_p:'Scan the employee QR badge on arrival and departure, or type the ID. You are notified with the time.',pres:'Present',gone:'Left',worked:'Duration',
+bank_h:'Salary transfers',bank_p:'Net amount and bank account of each employee. Copy the transfer order for your bank, then mark as paid.',copy:'Copy transfer order',copied:'Copied',paid:'Paid',markPaid:'Mark as paid',decl_h:'CNAS & tax filings',decl_p:'Amounts to file this month. Deadlines are indicative: check with your accountant or CNAS agency.',due:'due',declared:'Filed',markDecl:'Mark as filed',
+wrongLogin:'Wrong name or ID. Ask HR to register you.',camErr:'Camera unavailable: type the ID.',myBadge:'My QR badge',mySal:'My salary',badge_p:'Show this QR at the company entrance to log your arrival and departure.',today:'Today',base_note:'Absence deduction = gross ÷ 22 days. Bonuses are subject to CNAS and IRG; allowances are exempt.',wLogin:'Enter your name and the ID given by HR.',gateQ:'Company QR',gateP:'Display this QR at the entrance: each employee scans it from their area to clock in.',scanMe:'Scan to clock in / out',
+paidN:'Salary transferred to your account',paidOn:'Paid on',notPaid:'Transfer pending',notifOn:'Notifications enabled',notifNo:'Notifications not allowed by the browser',notifH:'My notifications',notifOn2:'Enable notifications',noNotif:'No notifications yet.',enterBtn:'Enter',gateSub:'Your HR workspace, simple and organized',fe:['Payroll','Leave','QR clock-in','Alerts']});
+IN.fr.lang='English';IN.ar.lang='Français';
+IN.en={skip:'Skip',next:'Next',start:'Start',lang:'العربية',s:[{h:'WADIFA',p:'Simplify your HR, power your business.',logo:1},{h:'Manual HR is costly',p:'Excel, paper and hand-made payroll: errors, oversights and lost time for the manager.',chs:['Excel files','Paper','Manual payroll']},{h:'Everything in one app',p:'Local, trilingual and compliant with Algerian regulations.',tiles:[['💵','Payroll'],['🗓️','Leave'],['📄','Contracts'],['🔔','Alerts']]},{h:'Affordable for every SME',p:'No upfront investment, a simple monthly subscription.',price:'DZD / employee / month'}]};
+function setL(l){lang=l;render();drawGate()}
+function toggleLang(){lang=NX[lang];render()}
+function introLang(){lang=NX[lang];render();gateMode?drawGate():drawIntro()}
+function showIntro(){gateMode=0;ifoot.style.display='';ilang.style.visibility='';stage.className='stage';ii=0;intro.style.display='flex';intro.offsetWidth;intro.classList.remove('out');drawIntro()}
+async function drawGate(){let can=true;try{can=usr?(await usr.canEdit())!==false:true}catch(e){}const c=T[lang];
+ stage.className='stage wide';ilang.style.visibility='hidden';
+ stage.innerHTML=`<div class="bl">W</div><h3 class="ih">WADIFA</h3><p>${c.gateSub}</p><div class="langs">${['ar','fr','en'].map(l=>`<button class="${l===lang?'on':''}" onclick="setL('${l}')">${{ar:'العربية',fr:'Français',en:'English'}[l]}</button>`).join('')}</div>
+ <div class="roles"><div class="role"><em>🧑‍💼</em><b>${c.mgr}</b><span>${can?c.mgrP:c.lock}</span><button class="btn p" ${can?'':'disabled'} onclick="enter('mgr')">${c.enterBtn} →</button></div>
+ <div class="role"><em>👷</em><b>${c.wrk}</b><span>${c.wLogin}</span><input id="g_n" placeholder="${c.name}" autocomplete="off"><input id="g_c" placeholder="${c.mat}" dir="ltr" autocomplete="off"><button class="btn p" onclick="enter('wrk')">${c.enterBtn} →</button></div></div>
+ <div class="fe">${c.fe.map(x=>`<span>${x}</span>`).join('')}</div>`;dots.innerHTML=''}
+const nSeen=()=>{try{return+localStorage.getItem('ns_'+ME)||0}catch(e){return 0}};
+function nItems(){const e=S.emps.find(x=>x.id===ME);if(!e)return[];const L=[],pv=S.meta[mk()+'_p_'+ME];if(pv)L.push({ts:+pv>1e9?+pv:1,ic:'💵',x:t('paidN')+' · '+fmt(slip(e).net)+' DA'});
+ S.leaves.filter(l=>l.eid===ME&&l.kind!=='absence'&&(l.status==='approved'||l.status==='rejected')).forEach(l=>L.push({ts:l.id,ic:l.status==='approved'?'✅':'❌',x:`${t(l.kind)} ${fdate(l.from)} → ${fdate(l.to)} · ${t('st_'+l.status)}`}));return L.sort((a,b)=>b.ts-a.ts)}
+const NC=()=>nItems().filter(i=>i.ts>nSeen()).length;
+function vNotif(){const L=nItems(),h=`<h2>${t('notifH')}</h2><p><button class="btn p" onclick="askNotif()">🔔 ${t('notifOn2')}</button></p>`+(L.length?L.map(i=>`<div class="rem"><span class="ic">${i.ic}</span><div>${esc(i.x)}${i.ts>1e9?`<div class="tag">${fdate(i.ts)} ${hm(i.ts)}</div>`:''}</div></div>`).join(''):`<div class="empty">${t('noNotif')}</div>`);try{localStorage.setItem('ns_'+ME,Date.now())}catch(e){}setTimeout(head,0);return h}
+async function drawGate(){let can=true;try{can=usr?(await usr.canEdit())!==false:true}catch(e){}const c=T[lang];let w=null;try{w=JSON.parse(localStorage.getItem('wlast'))}catch(e){}
+ stage.className='stage';ilang.style.visibility='hidden';
+ const L=`<div class="langs">${['ar','fr','en'].map(l=>`<button class="${l===lang?'on':''}" onclick="setL('${l}')">${{ar:'العربية',fr:'Français',en:'English'}[l]}</button>`).join('')}</div>`;
+ stage.innerHTML=gStep?`<div class="bl">👷</div><h3 class="ih">${c.wrk}</h3><p>${c.wLogin}</p><div class="roles" style="grid-template-columns:1fr"><div class="role"><input id="g_n" value="${w?esc(w.n):''}" placeholder="${c.name}" autocomplete="off"><input id="g_c" value="${w?esc(w.c):''}" placeholder="${c.mat}" dir="ltr" autocomplete="off"><button class="btn p big2" onclick="enter('wrk')">${c.enterBtn} →</button><button class="btn" onclick="gStep=0;drawGate()">←</button></div></div>`
+ :`<div class="bl">W</div><h3 class="ih">WADIFA</h3><p>${c.gateSub}</p>${L}${w?`<button class="btn p big2" onclick="enterSaved()">👷 ${esc(w.n)} →</button>`:''}<div class="roles"><button class="role" ${can?'':'disabled'} onclick="enter('mgr')"><em>🧑‍💼</em><b>${c.mgr}</b><span>${can?c.mgrP:c.lock}</span></button><button class="role" onclick="gStep=1;drawGate()"><em>👷</em><b>${c.wrk}</b><span>${c.wrkP}</span></button></div>`;dots.innerHTML=''}
+function enterSaved(){let w=null;try{w=JSON.parse(localStorage.getItem('wlast'))}catch(e){}const e=w&&S.emps.find(x=>cd(x)===w.c&&x.name===w.n);if(!e){gStep=1;drawGate();return}ME=e.id;role='wrk';gateMode=0;tab='badge';intro.classList.add('out');setTimeout(()=>{intro.style.display='none'},520);render()}
+function setL(l){lang=l;render();drawGate()}
+async function drawGate(){let can=true;try{can=usr?(await usr.canEdit())!==false:true}catch(e){}const c=T[lang];let w=null;try{w=JSON.parse(localStorage.getItem('wlast'))}catch(e){}
+ stage.className='stage wide';ilang.style.visibility='hidden';
+ const L=`<div class="langs">${['ar','fr','en'].map(l=>`<button class="${l===lang?'on':''}" onclick="setL('${l}')">${{ar:'العربية',fr:'Français',en:'English'}[l]}</button>`).join('')}</div>`;
+ stage.innerHTML=`<div class="bl">W</div><h3 class="ih">WADIFA</h3><p>${c.gateSub}</p>${L}<div class="roles"><div class="role"><em>🧑‍💼</em><b>${c.mgr}</b><span>${can?c.mgrP:c.lock}</span><i class="sp2"></i><button class="btn p big2" ${can?'':'disabled'} onclick="enter('mgr')">${c.enterBtn} →</button></div><div class="role"><em>👷</em><b>${c.wrk}</b><input id="g_n" value="${w?esc(w.n):''}" placeholder="${c.name}" autocomplete="off"><input id="g_c" value="${w?esc(w.c):''}" placeholder="${c.mat}" dir="ltr" autocomplete="off"><button class="btn p big2" onclick="enter('wrk')">${c.enterBtn} →</button></div></div>`;dots.innerHTML=''}
+let MR=1;
+Object.assign(T.fr,{pwPh:'Mot de passe',pwNew:'Créez votre mot de passe',pwBad:'Mot de passe incorrect',pwShort:'Au moins 4 caractères'});
+Object.assign(T.ar,{pwPh:'كلمة المرور',pwNew:'أنشئ كلمة مرورك',pwBad:'كلمة المرور غير صحيحة',pwShort:'4 أحرف على الأقل'});
+Object.assign(T.en,{pwPh:'Password',pwNew:'Create your password',pwBad:'Wrong password',pwShort:'At least 4 characters'});
+async function sha(x){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wadifa:'+x));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+async function mgrEnter(){if(!MR){toast('…');return}const pw=g_p.value;if(pw.length<4){toast(t('pwShort'));return}const h=await sha(pw),cur=S.meta.cfg_pw;if(!cur){setM('cfg_pw',h);enter('mgr');return}if(h!==cur){toast(t('pwBad'));return}enter('mgr')}
+async function drawGate(){const c=T[lang];let w=null;try{w=JSON.parse(localStorage.getItem('wlast'))}catch(e){}
+ stage.className='stage wide';ilang.style.visibility='hidden';
+ const L=`<div class="langs">${['ar','fr','en'].map(l=>`<button class="${l===lang?'on':''}" onclick="setL('${l}')">${{ar:'العربية',fr:'Français',en:'English'}[l]}</button>`).join('')}</div>`;
+ stage.innerHTML=`<div class="bl">W</div><h3 class="ih">WADIFA</h3><p>${c.gateSub}</p>${L}<div class="roles"><div class="role"><em>🧑‍💼</em><b>${c.mgr}</b><input id="g_p" type="password" placeholder="${S.meta.cfg_pw||!MR?c.pwPh:c.pwNew}" autocomplete="current-password" onkeydown="if(event.key==='Enter')mgrEnter()"><i class="sp2"></i><button class="btn p big2" onclick="mgrEnter()">${c.enterBtn} →</button></div><div class="role"><em>👷</em><b>${c.wrk}</b><input id="g_n" value="${w?esc(w.n):''}" placeholder="${c.name}" autocomplete="off"><input id="g_c" value="${w?esc(w.c):''}" placeholder="${c.mat}" dir="ltr" autocomplete="off" onkeydown="if(event.key==='Enter')enter('wrk')"><button class="btn p big2" onclick="enter('wrk')">${c.enterBtn} →</button></div></div>`;dots.innerHTML=''}
+Object.assign(T.fr,{photoScan:'Prendre une photo du QR',camErr2:'Caméra bloquée : prenez une photo du QR avec le bouton ci-dessous.',qrBad:'QR non reconnu',qrNone:'Aucun QR détecté, réessayez.'});
+Object.assign(T.ar,{photoScan:'التقاط صورة للرمز',camErr2:'الكاميرا محجوبة: التقط صورة للرمز بالزر أدناه.',qrBad:'الرمز غير معروف',qrNone:'لم يُعثر على رمز، حاول مجدداً.'});
+Object.assign(T.en,{photoScan:'Take a photo of the QR',camErr2:'Camera blocked: take a photo of the QR with the button below.',qrBad:'Unknown QR code',qrNone:'No QR found, try again.'});
+async function openScan(){mkSl(`<video id="sv" playsinline muted style="width:100%;border-radius:16px;background:#000;max-height:50vh"></video><p class="tag" id="sm"></p><label class="btn p" style="display:block;text-align:center;cursor:pointer">📷 ${t('photoScan')}<input type="file" accept="image/*" id="cam" capture="environment" hidden onchange="scanFile(this.files[0])"></label>${acts('').replace('closeSl()','closeScan()')}`);
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});sv.srcObject=stream;await sv.play();scanOn=1;scanLoop()}catch(e){sv.style.display='none';document.getElementById('sm').textContent=t('camErr2');try{document.getElementById('cam').click()}catch(x){}}}
+function scanFile(f){if(!f)return;const im=new Image();im.onload=()=>{const m=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*m;c.height=im.height*m;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height),sm=document.getElementById('sm');URL.revokeObjectURL(im.src);if(r&&r.data){lastC='';onScan(r.data)}else if(sm)sm.textContent=t('qrNone');else toast(t('qrNone'))};im.src=URL.createObjectURL(f)}
+function onScan(d){const p=d.split('|'),sm=document.getElementById('sm');if(d===lastC&&Date.now()-lastT<6000)return;let e=null;
+ if(role==='wrk'){if(p[0]==='WADIFAGATE'||(p[0]==='WADIFA'&&+p[1]===ME))e=S.emps.find(x=>x.id===ME)}
+ else if(p[0]==='WADIFA')e=S.emps.find(x=>x.id===+p[1]&&cd(x)===p[2]);
+ if(!e){if(sm)sm.textContent=t('qrBad');else toast(t('qrBad'));return}
+ const l=todayAtt(e.id).pop(),kd=l&&l.kind==='in'?'out':'in';lastC=d;lastT=Date.now();punch(e.id);
+ if(sm)sm.textContent='✓ '+e.name+' · '+t(kd)+' '+hm(Date.now());if(role==='wrk')setTimeout(closeScan,1800)}
+Object.assign(T.fr,{liveScan:'Scan en direct (si la caméra est autorisée)',scanMe:'Ouvrir la caméra et scanner le QR'});Object.assign(T.ar,{liveScan:'مسح مباشر (إن سُمح بالكاميرا)',scanMe:'افتح الكاميرا وامسح الرمز'});Object.assign(T.en,{liveScan:'Live scan (if the camera is allowed)',scanMe:'Open the camera and scan the QR'});async function initDb(){const C=window.FB_CONFIG;if(!C||!C.projectId||!window.firebase)return;
+ try{firebase.initializeApp(C);db=firebase.firestore()}catch(e){db=null;return}
+ S={emps:[],leaves:[],att:[],meta:{}};const rows=s=>s.docs.map(d=>({...d.data(),id:+d.id}));
+ db.collection('emps').onSnapshot(s=>{S.emps=rows(s);sync()},()=>{});
+ db.collection('leaves').onSnapshot(s=>{const n=rows(s),om=new Map(S.leaves.map(l=>[l.id,l.status]));
+  if(got)n.forEach(l=>{if(role==='mgr'&&!om.has(l.id)&&l.status==='pending'){const e=S.emps.find(x=>x.id===l.eid);notif(T[lang].newReq(e?e.name:''),'')}
+   if(role==='wrk'&&l.eid===ME&&om.get(l.id)==='pending'&&l.status!=='pending')notif(t('st_'+l.status),'')});
+  got=1;S.leaves=n;sync()},()=>{})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let SPL=0;
+function splash(){SPL=1;gateMode=1;ifoot.style.display='none';skip.style.visibility='hidden';ilang.style.visibility='hidden';stage.className='stage';
+ stage.innerHTML=`<div class="bl" style="width:132px;height:132px;font-size:72px">W</div><h3 class="ih">WADIFA</h3><p>${t('tag')}</p>`;dots.innerHTML='';setTimeout(()=>{SPL=0;drawGate()},450)}
+function sync(){if(SPL)return;if(gateMode)drawGate();else if(role)render()}
+/* ===== v2 : sync, CNAS, CCP transfers, daily QR attendance ===== */
+const L3=o=>Object.entries(o).forEach(([k,v])=>{T.fr[k]=v[0];T.ar[k]=v[1];T.en[k]=v[2]});
+L3({
+rib:['CCP / RIP (BaridiMob)','حساب CCP / RIP (بريدي موب)','CCP / RIP (BaridiMob)'],
+ribBad:['CCP invalide : 10 chiffres + clé (12 chiffres) ou RIP de 20 chiffres','CCP غير صالح: 10 أرقام + المفتاح (12 رقماً) أو RIP من 20 رقماً','Invalid CCP: 10 digits + key (12 digits) or 20-digit RIP'],
+cnasNo:['N° d’assuré CNAS (12 chiffres)','رقم الضمان الاجتماعي (12 رقماً)','CNAS insured no. (12 digits)'],
+bank_p:['Ouvrez BaridiMob, copiez le RIP, virez le net, puis cliquez « Viré ». Le salarié est notifié.','افتح بريدي موب، انسخ RIP، حوّل الصافي، ثم اضغط «تم التحويل». يصل العامل إشعار.','Open BaridiMob, copy the RIP, send the net, then tap “Transferred”. The employee is notified.'],
+transferred:['Viré','تم التحويل','Transferred'],doTransfer:['Marquer viré','تعليم كمحوَّل','Mark transferred'],copyRip:['Copier RIP','نسخ RIP','Copy RIP'],allDone:['Tout marquer viré','تعليم الكل كمحوَّل','Mark all transferred'],
+ripMissing:['RIP / CCP manquant ou invalide : saisissez-le pour activer le virement.','RIP/CCP ناقص أو خاطئ: أدخله لتفعيل التحويل.','RIP/CCP missing or invalid: enter it to enable the transfer.'],
+ripCopied:['RIP copié','تم نسخ RIP','RIP copied'],refTxt:['Motif : Salaire','السبب: أجر','Reason: Salary'],
+decl_p:['1) Déclarez chaque travailleur à la CNAS (n° d’assuré). 2) Chaque période, déclarez les salaires. Échéances indicatives : vérifiez avec votre agence CNAS.','١) صرّح بكل عامل لدى الضمان الاجتماعي (رقم الانخراط). ٢) في كل فترة صرّح بالأجور. الآجال إرشادية، تحقق من وكالة CNAS.','1) Register each worker with CNAS (insured no.). 2) Each period, file salaries. Deadlines are indicative: check with your CNAS agency.'],
+aff_h:['Affiliation des travailleurs','تسجيل العمال لدى الضمان','Worker affiliation'],sal_h:['Déclaration des salaires','التصريح بالأجور','Salary filing'],
+affDone:['Déclaré CNAS','مصرَّح به','Registered'],affDo:['Marquer déclaré','تعليم كمصرَّح','Mark registered'],affNo:['N° invalide','رقم غير صحيح','Invalid no.'],
+per:['Périodicité','الدورية','Frequency'],monthly:['Mensuelle','شهرية','Monthly'],quarterly:['Trimestrielle','فصلية','Quarterly'],
+daysW:['Jours','الأيام','Days'],subj:['Salaire soumis','الأجر الخاضع','Subject pay'],cEmp:['Part ouvrier 9 %','حصة العامل 9٪','Employee 9%'],cEr:['Part patronale','حصة رب العمل','Employer share'],
+copyDecl:['Copier la déclaration','نسخ التصريح','Copy filing'],
+att_p:['Scannez le QR du salarié (valable aujourd’hui seulement) à l’entrée et à la sortie. Retard calculé selon l’heure de début.','امسح QR العامل (صالح لليوم فقط) عند الدخول والخروج. يُحسب التأخر حسب ساعة البدء.','Scan the employee’s QR (valid today only) on arrival and departure. Lateness is computed from the start time.'],
+badge_p:['Scannez le QR de l’entreprise (photo ou caméra) pour pointer, ou montrez ce QR au gérant. Les codes changent chaque jour.','امسح رمز QR الشركة (بالتصوير أو الكاميرا) لتسجيل حضورك، أو اعرض رمزك على المسيّر. الرموز تتغير كل يوم.','Scan the company QR (photo or camera) to clock in, or show this QR to the manager. Codes change every day.'],
+qrOld:['QR expiré ou invalide : le salarié doit ouvrir son badge du jour.','الرمز منتهي أو غير صالح: على العامل فتح رمز اليوم.','Expired or invalid QR: the employee must open today’s badge.'],
+late:['Retard','التأخر','Late'],start_t:['Heure de début','ساعة البدء','Start time'],grace:['Tolérance (min)','المهلة (دقيقة)','Grace (min)'],mTot:['Mois : heures · retards','الشهر: ساعات · تأخر','Month: hours · lateness']});
+
+/* --- QR du jour --- */
+const DAY=()=>ld(Date.now());
+const h32=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const tok=e=>h32(e.id+'|'+cd(e)+'|'+DAY()+'|'+(S.meta.cfg_pw||'w')+'|wadifa');
+function qrDraw(e){const q=document.getElementById('qr');if(q&&e&&window.QRCode){q.innerHTML='';new QRCode(q,{text:`WADIFA|${e.id}|${cd(e)}|${tok(e)}`,width:200,height:200})}}
+function onScan(d){if(d.includes('#in-'))d='WADIFAGATE|company|'+d.split('#in-')[1];const p=d.split('|'),sm=document.getElementById('sm'),say=m=>{if(sm)sm.textContent=m;else toast(m)};if(d===lastC&&Date.now()-lastT<20000)return;
+ const e=role==='mgr'&&p[0]==='WADIFA'?S.emps.find(x=>x.id===+p[1]&&cd(x)===p[2]):role==='wrk'&&p[0]==='WADIFAGATE'?S.emps.find(x=>x.id===ME):null;
+ if(!e){say(t('qrBad'));return}if(p[0]==='WADIFAGATE'?!gokTok(p[2]):p[3]!==tok(e)){say(t('qrOld'));return}
+ const l=todayAtt(e.id).pop(),kd=l&&l.kind==='in'?'out':'in';lastC=d;lastT=Date.now();punch(e.id);say('📍 '+e.name);if(role==='wrk'&&sm)setTimeout(closeScan,2500)}
+const gtokAt=o=>h32('gate|'+(Math.floor(Date.now()/6e4)+o)+'|'+(S.meta.cfg_pw||'w')+'|wadifa'),gtok=()=>gtokAt(0),gokTok=x=>x===gtokAt(0)||x===gtokAt(-1);
+function gateQR(){mkSl(`<div style="text-align:center"><h2>${t('gateQ')}</h2><p class="hint">${t('gateP')} · ${fdate(DAY())}</p><div id="qr" style="display:inline-block;margin:14px;padding:10px;background:#fff"></div></div>${acts('')}`);new QRCode(document.getElementById('qr'),{text:location.href.split('#')[0]+'#in-'+gtok(),width:240,height:240})}
+
+/* --- heures & retards --- */
+const cfgT=()=>S.meta.cfg_start||'08:00',cfgG=()=>+(S.meta.cfg_grace??10);
+function lateMin(a){const i=a.find(x=>x.kind==='in');if(!i)return 0;const[h,m]=cfgT().split(':').map(Number),d=new Date(i.ts);d.setHours(h,m,0,0);const x=Math.round((i.ts-d)/6e4);return x>cfgG()?x:0}
+function monthStats(id){const m=mk(),by={};S.att.filter(a=>a.eid===id&&ld(a.ts).slice(0,7)===m).forEach(a=>(by[ld(a.ts)]=by[ld(a.ts)]||[]).push(a));let w=0,l=0;Object.values(by).forEach(a=>{a.sort((x,y)=>x.ts-y.ts);w+=worked(a);l+=lateMin(a)});return{w,l}}
+function vAtt(){const rows=S.emps.map(e=>{const a=todayAtt(e.id),i=a.find(x=>x.kind==='in'),o=[...a].reverse().find(x=>x.kind==='out'),l=a[a.length-1],lt=lateMin(a),ms=monthStats(e.id);
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td>${i?hm(i.ts):'—'}</td><td>${o?hm(o.ts):'—'}</td><td>${worked(a)?hh(worked(a)):'—'}</td><td>${lt?`<span class="pill w">${lt} min</span>`:'—'}</td><td>${l?`<span class="pill ${l.kind==='in'?'':'a'}">${t(l.kind==='in'?'pres':'gone')}</span>`:'—'}</td><td class="r">${hh(ms.w)} · ${ms.l} min</td></tr>`}).join('');
+ return `<h2>${t('att_h')}</h2><p class="hint">${t('att_p')}</p><div class="fields"><div><button class="btn p" onclick="openScan()">${t('scan')}</button> <button class="btn" onclick="gateQR()">${t('gateQ')}</button></div><div><label>${t('start_t')}<input type="time" value="${cfgT()}" onchange="setM('cfg_start',this.value)"></label></div><div><label>${t('grace')}<input type="number" min="0" value="${cfgG()}" onchange="setM('cfg_grace',+this.value)"></label></div><div><label>${t('mat')}<input id="m_code" dir="ltr"></label></div><div><button class="btn" onclick="manual()">${t('punch')}</button></div></div>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('inT')}</th><th>${t('outT')}</th><th>${t('worked')}</th><th>${t('late')}</th><th></th><th class="r">${t('mTot')}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">${t('noEmp')}</div>`}`}
+function vBadge(){const e=S.emps.find(x=>x.id===ME);if(!e)return'';const a=todayAtt(ME);return `<h2>${t('myBadge')}</h2><p class="hint">${t('badge_p')}</p><p><label class="btn p big2" style="display:block;text-align:center;cursor:pointer">📷 ${t('scanMe')}<input type="file" accept="image/*" capture="environment" hidden onchange="scanFile(this.files[0])"></label></p><p><button class="btn big2" onclick="openScan()">🎥 ${t('liveScan')}</button></p><div style="text-align:center"><div id="qr" style="display:inline-block;padding:10px;background:#fff;border-radius:12px"></div><div>${t('mat')}: <b>${cd(e)}</b> · ${fdate(DAY())}</div></div><h2 style="margin-top:18px">${t('today')}</h2>${a.length?a.map(x=>`<div class="rem"><span class="ic">${x.kind==='in'?'→':'←'}</span><div>${t(x.kind)} · ${hm(x.ts)}</div></div>`).join(''):`<div class="empty">${t('noAtt')}</div>`}`}
+
+/* --- CCP / RIP & virements --- */
+const normRip=v=>{const x=String(v||'').replace(/\D/g,'');if(x.length===20)return x.startsWith('00799999')?x:'';if(x.length===12)return'00799999'+x;return''};
+const cnasOk=v=>/^\d{12}$/.test(String(v||''));
+function updEmp(id,p){if(db)db.collection('emps').doc(String(id)).update(p).catch(()=>toast(t('denied')));else{const e=S.emps.find(x=>x.id===id);if(e)Object.assign(e,p);persist();render()}}
+function setRib(id,v){const r=v.trim()?normRip(v):'';if(v.trim()&&!r){toast(t('ribBad'));render();return}updEmp(id,{rib:r})}
+function setCnas(id,v){const x=v.replace(/\D/g,'');if(x&&!cnasOk(x))toast(t('affNo'));updEmp(id,{cnasNo:x})}
+function copyRip(id){const e=S.emps.find(x=>x.id===id);if(!e)return;const m=new Date().toLocaleDateString(LOC(),{month:'long',year:'numeric'});try{navigator.clipboard.writeText(e.rib)}catch(x){}toast(`${t('ripCopied')} · ${fmt(slip(e).net)} DA · ${t('refTxt')} ${m}`)}
+function allPaid(){const k=mk();S.emps.filter(e=>normRip(e.rib)&&!S.meta[k+'_p_'+e.id]).forEach(e=>setM(k+'_p_'+e.id,Date.now()))}
+function vBank(){const k=mk();let bad=0;const rows=S.emps.map(e=>{const s=slip(e),p=S.meta[k+'_p_'+e.id],ok=!!normRip(e.rib);if(!ok)bad=1;
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td><input dir="ltr" inputmode="numeric" value="${esc(e.rib||'')}" placeholder="CCP / RIP" style="min-width:230px" onchange="setRib(${e.id},this.value)"></td><td class="r net">${fmt(s.net)}</td><td class="r">${p?`<span class="pill">✓ ${t('transferred')}${+p>1e9?' · '+fdate(+p):''}</span>`:`<button class="btn" ${ok?'':'disabled'} onclick="copyRip(${e.id})">${t('copyRip')}</button> <button class="btn p" ${ok?'':'disabled'} onclick="setM('${k}_p_${e.id}',Date.now())">${t('doTransfer')}</button>`}</td></tr>`}).join('');
+ return `<h2>${t('bank_h')}</h2><p class="hint">${t('bank_p')}</p>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('rib')}</th><th class="r">${t('netp')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${bad?`<p class="note">${t('ripMissing')}</p>`:''}<p><button class="btn p" onclick="allPaid()">${t('allDone')}</button> <button class="btn" onclick="copyBank()">${t('copy')}</button></p>`:`<div class="empty">${t('noEmp')}</div>`}`}
+
+/* --- CNAS : affiliation + déclaration des salaires --- */
+function vDecl(){const k=mk(),n=new Date(),fd=d=>fdate(ld(d)),per=S.meta.cfg_per||'m',qe=Math.floor(n.getMonth()/3)*3+2,due=per==='q'?new Date(n.getFullYear(),qe+2,0):new Date(n.getFullYear(),n.getMonth()+2,0),end=ld(new Date(n.getFullYear(),n.getMonth()+1,0));
+ let c=0,i=0,sb=0,er=0;const rows=S.emps.map(e=>{const s=slip(e),dw=workdays(k+'-01',end)-s.ab,ok=cnasOk(e.cnasNo),a=S.meta['aff_'+e.id];sb+=s.gr;c+=s.cnas;er+=s.er;i+=s.irg;
+ return `<tr><td>${av(e.name)}${esc(e.name)}</td><td><input dir="ltr" inputmode="numeric" value="${esc(e.cnasNo||'')}" style="min-width:150px" onchange="setCnas(${e.id},this.value)"></td><td>${a?`<span class="pill">✓ ${t('affDone')}${+a>1e9?' · '+fdate(+a):''}</span>`:`<button class="btn p" ${ok?'':'disabled'} onclick="setM('aff_${e.id}',Date.now())">${ok?t('affDo'):t('affNo')}</button>`}</td><td class="r">${dw}</td><td class="r">${fmt(s.gr)}</td><td class="r">${fmt(s.cnas)}</td><td class="r">${fmt(s.er)}</td></tr>`}).join('');
+ const row=(id,ic,lab,amt,d)=>`<div class="rem"><span class="ic">${ic}</span><div style="flex:1"><b>${lab}</b><div class="tag">${fmt(amt)} DA · ${t('due')} ${fd(d)}</div></div>${S.meta[k+'_d_'+id]?`<span class="pill">${t('declared')}</span>`:`<button class="btn p" onclick="setM('${k}_d_${id}',1)">${t('markDecl')}</button>`}</div>`;
+ return `<h2>${t('decl_h')}</h2><p class="hint">${t('decl_p')}</p><div class="fields"><div><label>${t('per')}<select onchange="setM('cfg_per',this.value)"><option value="m" ${per==='m'?'selected':''}>${t('monthly')}</option><option value="q" ${per==='q'?'selected':''}>${t('quarterly')}</option></select></label></div></div>${S.emps.length?`<h2>${t('aff_h')} · ${t('sal_h')}</h2><div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('cnasNo')}</th><th></th><th class="r">${t('daysW')}</th><th class="r">${t('subj')}</th><th class="r">${t('cEmp')}</th><th class="r">${t('cEr')}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">${t('total')}</td><td class="r">${fmt(sb)}</td><td class="r">${fmt(c)}</td><td class="r">${fmt(er)}</td></tr></tfoot></table></div><p><button class="btn" onclick="copyDecl()">${t('copyDecl')}</button></p>`:`<div class="empty">${t('noEmp')}</div>`}${row('c','🏛️','CNAS · 9 % + 26 %',c+er,due)}${row('i','🧾','IRG · G50',i,new Date(n.getFullYear(),n.getMonth()+1,20))}`}
+function copyDecl(){const k=mk(),end=ld(new Date(new Date().getFullYear(),new Date().getMonth()+1,0)),x=S.emps.map(e=>{const s=slip(e);return[e.cnasNo||'',e.name,workdays(k+'-01',end)-s.ab,Math.round(s.gr),Math.round(s.cnas),Math.round(s.er)].join(';')}).join('\n');try{navigator.clipboard.writeText(x).then(()=>toast(t('copied')))}catch(e){}}
+function addEmp(){const n=f_name.value.trim(),g=+f_gross.value;if(!n||!g){f_name.focus();return}
+ const rb=f_rib.value.trim(),rip=rb?normRip(rb):'';if(rb&&!rip){toast(t('ribBad'));f_rib.focus();return}
+ const ty=f_type.value,e={id:Date.now(),name:n,role:f_role.value.trim(),gross:g,type:ty,start:f_start.value,end:ty==='CDD'?f_end.value:'',prime:+f_prime.value||0,indem:+f_indem.value||0,rib:rip,cnasNo:f_cnas.value.replace(/\D/g,''),code:newCode()};
+ if(db)db.collection('emps').doc(String(e.id)).set(e).catch(()=>toast(t('denied')));else{S.emps.push(e);persist();render()}badgeE(e)}
+
+L3({pinLogin:['Connectez-vous une fois avec votre nom et matricule, puis rescannez le QR.','سجّل دخولك مرة واحدة باسمك ورقمك ثم أعد مسح الرمز.','Sign in once with your name and ID, then scan the QR again.'],camHelp:['Si la caméra ne s’ouvre pas ici : scannez le QR de l’entreprise avec l’appareil photo du téléphone. Le lien ouvre l’application et pointe automatiquement (connectez-vous une fois avant).','إن لم تفتح الكاميرا هنا: امسح رمز الشركة بكاميرا الهاتف العادية. الرابط يفتح التطبيق ويسجّل حضورك تلقائياً (سجّل دخولك مرة واحدة قبل ذلك).','If the camera does not open here: scan the company QR with your phone’s normal camera app. The link opens the app and clocks you in (sign in once beforehand).']});
+function vBadge(){const e=S.emps.find(x=>x.id===ME);if(!e)return'';const a=todayAtt(ME);return `<h2>${t('myBadge')}</h2><p class="hint">${t('badge_p')}</p><p><label class="btn p big2" style="display:block;text-align:center;position:relative;overflow:hidden">📷 ${t('scanMe')}<input type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer" onchange="scanFile(this.files[0]);this.value=''"></label></p><p><button class="btn p big2" onclick="openScan()">🎥 ${t('scanMe2')}</button></p><p class="note">${t('camHelp')}</p><div style="text-align:center"><div id="qr" style="display:inline-block;padding:10px;background:#fff;border-radius:12px"></div><div>${t('mat')}: <b>${cd(e)}</b> · ${fdate(DAY())}</div></div><h2 style="margin-top:18px">${t('today')}</h2>${a.length?a.map(x=>`<div class="rem"><span class="ic">${x.kind==='in'?'→':'←'}</span><div>${t(x.kind)} · ${hm(x.ts)}</div></div>`).join(''):`<div class="empty">${t('noAtt')}</div>`}`}
+let PIN=(location.hash.match(/^#in-([a-z0-9]+)$/)||[])[1],PW=0;
+function tryPin(){if(!PIN||!MR||!S.emps.length||SPL||role==='mgr')return;let w=null;try{w=JSON.parse(localStorage.getItem('wlast'))}catch(e){}if(!w){if(!PW){PW=1;toast(t('pinLogin'))}return}const e=S.emps.find(x=>cd(x)===w.c&&x.name===w.n);if(!e)return;const ok=gokTok(PIN);PIN=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}if(!ok){toast(t('qrOld'));return}ME=e.id;role='wrk';gateMode=0;tab='badge';intro.classList.add('out');setTimeout(()=>{intro.style.display='none'},520);render();punch(e.id)}
+setInterval(tryPin,800);
+L3({scanMe2:['Scanner le QR de l’entreprise (cadre automatique)','امسح رمز الشركة (إطار تلقائي)','Scan the company QR (auto frame)'],inFrame:['Placez le QR dans le cadre : le pointage est automatique.','ضع الرمز داخل الإطار: يُسجّل الحضور تلقائياً.','Put the QR inside the frame: clock-in is automatic.'],camDenied:['Caméra bloquée. Ouvrez le lien dans Chrome ou Safari et autorisez la caméra, ou utilisez le bouton photo.','الكاميرا محجوبة. افتح الرابط في Chrome أو Safari واسمح بالكاميرا، أو استعمل زر الصورة.','Camera blocked. Open the link in Chrome or Safari and allow the camera, or use the photo button.']});
+async function openScan(){closeScan();const d=document.createElement('div');d.id='sl';d.className='ov';d.style.background='#000';
+ d.innerHTML=`<div style="width:100%;max-width:520px"><div style="position:relative;overflow:hidden;border-radius:20px;background:#111"><video id="sv" playsinline muted autoplay style="display:block;width:100%;height:68vh;object-fit:cover"></video><div style="position:absolute;left:50%;top:50%;width:66%;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #F2B134;border-radius:22px;box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none"></div></div><p id="sm" style="color:#fff;text-align:center;margin:12px 0">${t('inFrame')}</p><div id="sfb" style="text-align:center"></div><div class="acts noprint" style="justify-content:center"><button class="btn" onclick="closeScan()">${t('close')}</button></div></div>`;document.body.appendChild(d);
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=document.getElementById('sv');v.srcObject=stream;await v.play();scanOn=1;scanLoop()}
+ catch(e){const sm=document.getElementById('sm');if(sm)sm.textContent=t('camDenied')+' ('+(e&&e.name||'error')+')';const b=document.getElementById('sfb');if(b)b.innerHTML=`<label class="btn p" style="position:relative;overflow:hidden;display:inline-block">📷 ${t('photoScan')}<input type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0" onchange="scanFile(this.files[0]);this.value=''"></label>`}}
+/* --- synchronisation multi-appareils (cache local = affichage rapide) --- */
+const cacheS=()=>{try{localStorage.setItem('wadifa',JSON.stringify(S))}catch(e){}};
+async function initDb(){const C=window.FB_CONFIG;
+ if(C&&C.projectId&&window.firebase){try{firebase.initializeApp(C);db=firebase.firestore()}catch(e){db=null}}
+ if(!db){try{usr=await claude.use('user');db=await claude.use('db')}catch(e){}}
+ if(!db)return;S.emps=S.emps||[];S.leaves=S.leaves||[];S.att=S.att||[];S.meta=S.meta||{};
+ const rows=s=>s.docs.map(d=>({...d.data(),id:+d.id}));
+ db.collection('emps').onSnapshot(s=>{S.emps=rows(s);cacheS();sync()},()=>{});
+ db.collection('leaves').onSnapshot(s=>{const n=rows(s),om=new Map(S.leaves.map(l=>[l.id,l.status]));
+  if(got)n.forEach(l=>{if(role==='mgr'&&!om.has(l.id)&&l.status==='pending'){const e=S.emps.find(x=>x.id===l.eid);notif(T[lang].newReq(e?e.name:''),'')}
+   if(role==='wrk'&&l.eid===ME&&om.get(l.id)==='pending'&&l.status!=='pending')notif(t('st_'+l.status),'')});
+  got=1;S.leaves=n;cacheS();sync()},()=>{})}
+
+/* ===== v3 : GPS anti-fraude, QR tournant, ordre de virement, DAS ===== */
+L3({gps_h:['Position de l’entreprise (anti-fraude GPS)','موقع الشركة (مكافحة الغش بـ GPS)','Company location (GPS anti-fraud)'],gps_set:['📍 Définir ici (je suis sur place)','📍 تحديد هنا (أنا في مقر الشركة)','📍 Set here (I am on site)'],gps_rad:['Rayon (m)','المدى (م)','Radius (m)'],gps_none:['Pointage impossible : le gérant doit d’abord définir la position de l’entreprise.','لا يمكن التسجيل: على المسيّر تحديد موقع الشركة أولاً.','Clock-in blocked: the manager must set the company location first.'],gps_off:['Position indisponible : activez la localisation précise (GPS) pour pointer.','الموقع غير متاح: فعّل تحديد الموقع الدقيق (GPS) للتسجيل.','Location unavailable: enable precise GPS to clock in.'],gps_acc:['Signal GPS trop imprécis ou ancien. Réessayez à l’extérieur ou près d’une fenêtre.','إشارة GPS ضعيفة أو قديمة. أعد المحاولة قرب نافذة أو في الخارج.','GPS signal too weak or stale. Retry near a window or outside.'],gps_far:['Pointage refusé : vous êtes à % m de l’entreprise.','تم الرفض: أنت على بعد % م من الشركة.','Clock-in refused: you are % m from the company.'],gps_ok:['Pointage validé · % m du site','تم التسجيل · % م من الموقع','Clock-in OK · % m from site'],co:['de l’entreprise (compte à débiter)','الشركة (الحساب المدين)','company (account to debit)'],co_need:['Saisissez d’abord le RIP/CCP de l’entreprise.','أدخل أولاً RIP/CCP الشركة.','Enter the company RIP/CCP first.'],ovo:['🖨️ Ordre de virement collectif','🖨️ أمر تحويل جماعي','🖨️ Collective transfer order'],das_h:['DAS · Déclaration Annuelle des Salaires et des Salariés','DAS · التصريح السنوي بالأجور والأجراء','DAS · Annual Declaration of Wages and Employees'],das_np:['N° d’employeur CNAS','رقم المستخدِم (CNAS)','CNAS employer no.'],das_rs:['Raison sociale','التسمية الاجتماعية','Company name'],das_note:['Montants estimés à partir des salaires actuels × mois d’activité de l’exercice : vérifiez-les avec vos bulletins réels. Le dépôt officiel se fait sur le portail CNAS avec votre compte employeur (échéance habituelle : 31 janvier).','مبالغ تقديرية = الأجور الحالية × أشهر النشاط في السنة: راجعها مع كشوف الأجور الفعلية. الإيداع الرسمي يتم على بوابة CNAS بحساب المستخدِم (الأجل المعتاد: 31 جانفي).','Estimates = current pay × months worked in the year: check against real payslips. Official filing is done on the CNAS portal with your employer account (usual deadline: 31 January).'],das_open:['Ouvrir le portail CNAS ↗','فتح بوابة CNAS ↗','Open CNAS portal ↗'],das_done:['DAS déposée sur le portail','تم إيداع DAS على البوابة','DAS filed on the portal'],das_dl:['Télécharger CSV','تنزيل CSV','Download CSV']});
+const gpsGet=()=>new Promise((ok,ko)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:true,timeout:15000,maximumAge:0}):ko());
+const hav=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,z=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(z))};
+function setGps(){gpsGet().then(p=>{if(p.coords.accuracy>50){toast(t('gps_acc'));return}setM('cfg_lat',p.coords.latitude);setM('cfg_lng',p.coords.longitude);if(!S.meta.cfg_rad)setM('cfg_rad',100);toast('✓ ±'+Math.round(p.coords.accuracy)+' m')}).catch(()=>toast(t('gps_off')))}
+punch=async function(eid){const e=S.emps.find(x=>x.id===eid);if(!e)return;let geo=null;
+ if(role==='wrk'){const la=S.meta.cfg_lat,lo=S.meta.cfg_lng;if(la==null||lo==null){toast(t('gps_none'));return}
+  let p;try{p=await gpsGet()}catch(x){toast(t('gps_off'));return}
+  const c=p.coords,d=Math.round(hav(+la,+lo,c.latitude,c.longitude)),rad=+(S.meta.cfg_rad||100);
+  if(Math.abs(Date.now()-p.timestamp)>30000||c.accuracy>60||c.accuracy===0){toast(t('gps_acc'));return}
+  if(d>rad+Math.min(c.accuracy,30)){toast(t('gps_far').replace('%',d));return}
+  geo={lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),acc:Math.round(c.accuracy),dist:d}}
+ const l=todayAtt(eid).pop(),a={id:Date.now(),eid,kind:l&&l.kind==='in'?'out':'in',ts:Date.now()};if(geo)a.geo=geo;LA.add(a.id);
+ if(db)db.collection('att').doc(String(a.id)).set(a).catch(()=>toast(t('denied')));else{S.att.push(a);persist();render()}
+ toast(`${e.name} · ${t(a.kind)} ${hm(a.ts)}`+(geo?' · '+t('gps_ok').replace('%',geo.dist):''))};
+const _vAtt=vAtt;vAtt=function(){const la=S.meta.cfg_lat;return `<div class="rem"><span class="ic">📍</span><div style="flex:1"><b>${t('gps_h')}</b><div class="tag" dir="ltr">${la!=null?(+la).toFixed(5)+', '+(+S.meta.cfg_lng).toFixed(5):'—'}</div></div><label>${t('gps_rad')}<input type="number" min="20" value="${S.meta.cfg_rad||100}" onchange="setM('cfg_rad',+this.value)" style="width:90px"></label> <button class="btn p" onclick="setGps()">${t('gps_set')}</button></div>`+_vAtt()};
+let gqI;const _gq=gateQR;gateQR=function(){_gq();clearInterval(gqI);gqI=setInterval(()=>{const q=document.getElementById('qr');if(!q||!q.closest('#sl')){clearInterval(gqI);return}q.innerHTML='';new QRCode(q,{text:location.href.split('#')[0]+'#in-'+gtok(),width:240,height:240})},20000)};
+const dlf=(n,x)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+x],{type:'text/csv'}));a.download=n;a.click()};
+const _vBank=vBank;vBank=function(){return `<div class="fields"><div><label>RIP / CCP ${t('co')}<input dir="ltr" inputmode="numeric" value="${esc(S.meta.cfg_crip||'')}" onchange="setCrip(this.value)" style="min-width:230px"></label></div><div><button class="btn p" onclick="ovo()">${t('ovo')}</button> <button class="btn" onclick="ovCsv()">CSV</button></div></div>`+_vBank()};
+function setCrip(v){const r=v.trim()?normRip(v):'';if(v.trim()&&!r){toast(t('ribBad'));return}setM('cfg_crip',r)}
+function ovData(){const k=mk();return{ref:'VIR-'+k.replace('-','')+'-01',k,rows:S.emps.filter(e=>normRip(e.rib)).map(e=>({n:e.name,r:normRip(e.rib),a:Math.round(slip(e).net)}))}}
+function ovCsv(){const D=ovData();dlf(D.ref+'.csv','ref;rip_debiteur;rip_beneficiaire;nom;montant_DA\n'+D.rows.map(x=>[D.ref,S.meta.cfg_crip||'',x.r,x.n,x.a].join(';')).join('\n'))}
+function ovo(){if(!S.meta.cfg_crip){toast(t('co_need'));return}const D=ovData(),tot=D.rows.reduce((a,x)=>a+x.a,0),m=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ mkSl(`<div style="direction:ltr;text-align:left"><h2>ORDRE DE VIREMENT COLLECTIF</h2><p>Réf. <b>${D.ref}</b> · ${fdate(Date.now())}<br>Compte à débiter (entreprise) : <b>${S.meta.cfg_crip}</b><br>Motif : Salaires ${m}</p><table><thead><tr><th>Bénéficiaire</th><th>RIP / CCP</th><th class="r">Montant (DA)</th></tr></thead><tbody>${D.rows.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.r}</td><td class="r">${fmt(x.a)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total · ${D.rows.length}</td><td class="r"><b>${fmt(tot)}</b></td></tr></tfoot></table><p style="margin-top:28px">Cachet et signature du gérant : ____________________</p></div>${acts(`<button class="btn p" onclick="window.print()">${t('print')}</button>`)}`)}
+function dasRows(y){return S.emps.map(e=>{const s=slip(e),st=new Date(e.start||y+'-01-01'),a=st.getFullYear()>y?12:st.getFullYear()<y?0:st.getMonth(),en=e.end?new Date(e.end):null,b=en&&en.getFullYear()===y?en.getMonth():en&&en.getFullYear()<y?-1:11,mo=Math.max(0,b-a+1);return{e,mo,days:mo*30,gr:Math.round(s.gr*mo),c:Math.round(s.cnas*mo),er:Math.round(s.er*mo)}})}
+function dasCsv(){const y=new Date().getFullYear();dlf('DAS-'+y+'.csv','employeur;'+(S.meta.cfg_nemp||'')+'\nexercice;'+y+'\nn_assure;nom;jours;salaire_soumis;cotis_salariale;cotis_patronale\n'+dasRows(y).filter(r=>r.mo).map(r=>[r.e.cnasNo||'',r.e.name,r.days,r.gr,r.c,r.er].join(';')).join('\n'))}
+function vDas(){const y=new Date().getFullYear(),R=dasRows(y).filter(r=>r.mo),T=R.reduce((a,r)=>({g:a.g+r.gr,c:a.c+r.c,e:a.e+r.er}),{g:0,c:0,e:0}),dn=S.meta['das_'+y];
+ return `<div class="card" style="margin-top:22px;padding:0;overflow:hidden"><div style="background:#0B6B3A;color:#fff;padding:12px 16px"><b>CNAS</b> · Caisse Nationale des Assurances Sociales des travailleurs salariés<div style="font-size:13px;opacity:.9">${t('das_h')} · ${y}</div></div><div style="padding:14px"><div class="fields"><div><label>${t('das_np')}<input dir="ltr" inputmode="numeric" value="${esc(S.meta.cfg_nemp||'')}" onchange="setM('cfg_nemp',this.value.replace(/\\D/g,''))"></label></div><div><label>${t('das_rs')}<input value="${esc(S.meta.cfg_rs||'')}" onchange="setM('cfg_rs',this.value)"></label></div></div>${R.length?`<div class="scroll"><table><thead><tr><th>${t('cnasNo')}</th><th>${t('emp')}</th><th class="r">${t('daysW')}</th><th class="r">${t('subj')}</th><th class="r">${t('cEmp')}</th><th class="r">${t('cEr')}</th></tr></thead><tbody>${R.map(r=>`<tr><td dir="ltr">${esc(r.e.cnasNo||'—')}</td><td>${esc(r.e.name)}</td><td class="r">${r.days}</td><td class="r">${fmt(r.gr)}</td><td class="r">${fmt(r.c)}</td><td class="r">${fmt(r.er)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">${t('total')}</td><td class="r">${fmt(T.g)}</td><td class="r">${fmt(T.c)}</td><td class="r">${fmt(T.e)}</td></tr></tfoot></table></div>`:`<div class="empty">${t('noEmp')}</div>`}<p class="note">${t('das_note')}</p><p><button class="btn" onclick="dasCsv()">${t('das_dl')}</button> <a class="btn" href="https://www.cnas.dz" target="_blank" rel="noopener">${t('das_open')}</a> ${dn?`<span class="pill">✓ ${t('das_done')}</span>`:`<button class="btn p" onclick="setM('das_${y}',Date.now())">${t('markDecl')}</button>`}</p></div></div>`}
+const _vDecl=vDecl;vDecl=function(){return _vDecl()+vDas()};
+
+/* ===== v4 : fenêtres de pointage (matin / après-midi) + parcours CNAS réel ===== */
+L3({sh_h:['Horaires de pointage (entrée autorisée seulement dans la fenêtre)','أوقات التسجيل (الدخول مسموح فقط داخل المدة)','Clock-in hours (entry allowed only inside the window)'],sh1:['Matin','الفترة الصباحية','Morning'],sh2:['Après-midi (vide = désactivé)','الفترة المسائية (فارغ = معطّلة)','Afternoon (empty = off)'],sh_start:['Début','البداية','Start'],sh_early:['Avant (min)','قبل (د)','Before (min)'],sh_late:['Après (min)','بعد (د)','After (min)'],sh_closed:['Pointage fermé. Entrée autorisée : %','التسجيل مغلق. الدخول مسموح: %','Clock-in closed. Allowed entry: %'],
+das_note:['Montants estimés (salaires actuels × mois d’activité) : vérifiez-les avec vos bulletins réels. Immatriculez/affiliez chaque salarié dans les 10 jours après l’embauche. Le dépôt officiel se fait uniquement sur teledeclaration.cnas.dz avec votre compte employeur.','مبالغ تقديرية (الأجور الحالية × أشهر النشاط): راجعها مع كشوف الأجور الفعلية. سجّل/انخرط كل عامل خلال 10 أيام من توظيفه. الإيداع الرسمي يتم فقط على teledeclaration.cnas.dz بحساب المستخدِم.','Estimates (current pay × months worked): check against real payslips. Register/affiliate each employee within 10 days of hiring. Official filing is only on teledeclaration.cnas.dz with your employer account.'],
+das_win:['DAS % : dépôt du 1er au 31 janvier % sur le portail. Une double DAC peut fermer le compte employeur.','DAS %: الإيداع من 1 إلى 31 جانفي % على البوابة. التصريح المزدوج بـ DAC قد يغلق حساب المستخدِم.','DAS %: filing 1–31 January % on the portal. A double DAC may close the employer account.']});
+const shifts=()=>[1,2].map(k=>({k,s:S.meta['sh'+k+'_s']??(k===1?'08:00':'13:30'),b:+(S.meta['sh'+k+'_b']??15),a:+(S.meta['sh'+k+'_a']??60)})).filter(x=>x.s);
+const hmM=x=>{const[h,m]=x.split(':').map(Number);return h*60+m},mm2=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const inWin=()=>{const n=new Date(),nm=n.getHours()*60+n.getMinutes();return shifts().find(x=>nm>=hmM(x.s)-x.b&&nm<=hmM(x.s)+x.a)};
+const _pn=punch;punch=async function(eid){if(role==='wrk'){const l=todayAtt(eid).pop();if(!(l&&l.kind==='in')&&!inWin()){toast(t('sh_closed').replace('%',shifts().map(x=>mm2(hmM(x.s)-x.b)+'–'+mm2(hmM(x.s)+x.a)).join(' · ')));return}}return _pn(eid)};
+const _vA2=vAtt;vAtt=function(){return `<div class="card" style="padding:12px;margin-bottom:12px"><b>⏰ ${t('sh_h')}</b>${[1,2].map(k=>{const x=shifts().find(y=>y.k===k)||{s:'',b:15,a:60};return `<div class="fields"><div><b>${t('sh'+k)}</b></div><div><label>${t('sh_start')}<input type="time" value="${x.s}" onchange="setM('sh${k}_s',this.value)"></label></div><div><label>${t('sh_early')}<input type="number" min="0" value="${x.b}" onchange="setM('sh${k}_b',+this.value)"></label></div><div><label>${t('sh_late')}<input type="number" min="0" value="${x.a}" onchange="setM('sh${k}_a',+this.value)"></label></div></div>`}).join('')}</div>`+_vA2()};
+const _vDas=vDas;vDas=function(){const y=new Date().getFullYear(),st=['1 · Connexion','2 · Immatriculation / Affiliation','3 · DAC','4 · DAS','5 · Paiement','6 · Consultation'];return _vDas().replace('https://www.cnas.dz','https://teledeclaration.cnas.dz').replace('<div style="padding:14px">','<div style="padding:14px"><p class="note">'+t('das_win').replace('%',y).replace('%',y+1)+'</p><p>'+st.map(x=>`<span class="pill" style="margin:2px">${x}</span>`).join('')+'</p>')};
+
+/* ===== v5 : distance GPS visible, règle DAC, accusés de réception ===== */
+L3({per_rule:['% salarié(s) : DAC mensuelle à partir de 10 salariés, trimestrielle sinon. Dépôt et paiement dans les 30 jours après la fin de la période.','% عامل: DAC شهري ابتداءً من 10 عمال، وإلا فصلي. الإيداع والدفع خلال 30 يوماً بعد نهاية الفترة.','% employee(s): monthly DAC from 10 employees, quarterly otherwise. Filing and payment within 30 days after period end.'],per_apply:['Appliquer la périodicité conseillée','تطبيق الدورية المناسبة','Apply suggested frequency'],rcpt_h:['Accusé de réception (n° et date, après validation sur le portail)','وصل الاستلام (الرقم والتاريخ، بعد المصادقة على البوابة)','Receipt (no. and date, after validation on the portal)']});
+const _vA3=vAtt;vAtt=function(){const L=S.emps.flatMap(e=>todayAtt(e.id).filter(a=>a.geo).map(a=>`<div class="tag" dir="ltr" style="margin:2px 0">📍 ${esc(e.name)} · ${t(a.kind)} ${hm(a.ts)} · ${a.geo.dist} m (±${a.geo.acc})</div>`)).join('');return (L?`<div class="card" style="padding:10px;margin-bottom:12px"><b>📍 GPS</b>${L}</div>`:'')+_vA3()};
+const rcpt=(key,lbl)=>`<div class="card" style="margin-top:14px;padding:14px"><b>${lbl}</b><div class="note">${t('rcpt_h')}</div><div class="fields"><div><input dir="ltr" placeholder="N°" value="${esc(S.meta[key+'_n']||'')}" onchange="setM('${key}_n',this.value)"></div><div><input type="date" value="${S.meta[key+'_d']||''}" onchange="setM('${key}_d',this.value)"></div></div></div>`;
+const _vD3=vDecl;vDecl=function(){const n=S.emps.length,sug=n>=10?'m':'q',y=new Date().getFullYear();return `<div class="rem"><span class="ic">ℹ️</span><div style="flex:1">${t('per_rule').replace('%',n)}${(S.meta.cfg_per||'m')!==sug?` <button class="btn" onclick="setM('cfg_per','${sug}')">${t('per_apply')}</button>`:''}</div></div>`+_vD3()+rcpt('dac_'+mk(),'DAC '+mk())+rcpt('dasr_'+y,'DAS '+y)};
+
+/* ===== v6 : lien portail CNAS en tête des déclarations ===== */
+L3({cnas_go:['Accéder au portail officiel CNAS','الدخول إلى بوابة CNAS الرسمية','Go to the official CNAS portal'],cnas_sub:['Connectez-vous avec votre compte employeur pour déposer DAC / DAS et affilier vos salariés.','سجّل الدخول بحساب المستخدِم لإيداع DAC / DAS وانخراط عمالك.','Log in with your employer account to file DAC / DAS and affiliate employees.']});
+const _vD4=vDecl;vDecl=function(){return `<a class="btn p" href="https://teledeclaration.cnas.dz" target="_blank" rel="noopener" style="display:block;text-align:center;padding:14px;margin-bottom:14px;text-decoration:none"><b>🔗 ${t('cnas_go')}</b><div style="font-size:12px;opacity:.9;font-weight:400">teledeclaration.cnas.dz — ${t('cnas_sub')}</div></a>`+_vD4()};
+
+/* ===== v7 : écrans Présence et Déclarations réorganisés + guide pas à pas ===== */
+L3({ds1:['Affiliation','الانخراط','Affiliation'],ds2:['DAC','DAC (الأجور)','DAC'],ds3:['Paiement','الدفع','Payment'],ds4:['DAS','DAS (سنوي)','DAS'],
+g1:['Pour chaque salarié : saisissez son n° de sécurité sociale, déclarez son affiliation sur le portail CNAS (dans les 10 jours après l’embauche), puis cliquez « Affilié ».','لكل عامل: أدخل رقم ضمانه الاجتماعي، صرّح بانخراطه على بوابة CNAS (خلال 10 أيام من التوظيف)، ثم اضغط «منخرط».','For each employee: enter the social security no., declare the affiliation on the CNAS portal (within 10 days of hiring), then click “Affiliated”.'],
+g2:['Vérifiez le tableau, ouvrez le portail, remplissez la DAC avec ces chiffres, validez, puis notez l’accusé de réception.','راجع الجدول، افتح البوابة، املأ DAC بهذه الأرقام، صادق، ثم سجّل وصل الاستلام.','Check the table, open the portal, fill the DAC with these figures, validate, then note the receipt.'],
+g3:['Payez les cotisations sur le portail (carte interbancaire, virement ou chèque) puis cochez. La G50 (IRG) se dépose avant le 20.','سدّد الاشتراكات (بطاقة بنكية، تحويل أو صك) ثم علّم. تصريح G50 (IRG) قبل يوم 20.','Pay the contributions (bank card, transfer or cheque) then tick. The G50 (IRG) is due before the 20th.'],
+g4:['En janvier : vérifiez les montants, déposez la DAS sur le portail et notez l’accusé de réception.','في جانفي: راجع المبالغ، أودع DAS على البوابة وسجّل وصل الاستلام.','In January: check the amounts, file the DAS on the portal and note the receipt.'],
+g_next:['Suivant →','التالي ←','Next →'],g_prev:['← Précédent','→ السابق','← Back'],st_abs:['Absent','غائب','Absent'],set_att:['Réglages (position, horaires, pointage manuel)','الإعدادات (الموقع، الأوقات، التسجيل اليدوي)','Settings (location, hours, manual entry)']});
+vAtt=function(){const l1=shifts()[0],nm=new Date().getHours()*60+new Date().getMinutes(),la=S.meta.cfg_lat;
+ const rows=S.emps.map(e=>{const a=todayAtt(e.id),i=a.find(x=>x.kind==='in'),o=[...a].reverse().find(x=>x.kind==='out'),l=a[a.length-1],lt=lateMin(a),g=i&&i.geo,ab=!l&&l1&&nm>hmM(l1.s)+l1.a;
+  return `<tr><td>${av(e.name)}${esc(e.name)}</td><td>${i?hm(i.ts)+(g?` <span class="tag" dir="ltr">📍${g.dist}m</span>`:''):'—'}</td><td>${o?hm(o.ts):'—'}</td><td>${l?`<span class="pill ${l.kind==='in'?'':'a'}">${t(l.kind==='in'?'pres':'gone')}</span>${lt?` <span class="pill w">${lt} min</span>`:''}`:ab?`<span class="pill a">${t('st_abs')}</span>`:'—'}</td></tr>`}).join('');
+ const sh=[1,2].map(k=>{const x=shifts().find(y=>y.k===k)||{s:'',b:15,a:60};return `<div class="fields"><div><b>${t('sh'+k)}</b></div><div><label>${t('sh_start')}<input type="time" value="${x.s}" onchange="setM('sh${k}_s',this.value);${k===1?"setM('cfg_start',this.value)":''}"></label></div><div><label>${t('sh_early')}<input type="number" min="0" value="${x.b}" onchange="setM('sh${k}_b',+this.value)"></label></div><div><label>${t('sh_late')}<input type="number" min="0" value="${x.a}" onchange="setM('sh${k}_a',+this.value)"></label></div></div>`}).join('');
+ return `<h2>${t('att_h')}</h2><div class="fields"><div><button class="btn p" onclick="openScan()">${t('scan')}</button> <button class="btn" onclick="gateQR()">${t('gateQ')}</button></div></div>${S.emps.length?`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('inT')}</th><th>${t('outT')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">${t('noEmp')}</div>`}<details class="card" style="padding:12px;margin-top:14px"><summary><b>⚙️ ${t('set_att')}</b></summary><div class="fields" style="margin-top:10px"><div><b>📍 ${t('gps_h')}</b><div class="tag" dir="ltr">${la!=null?(+la).toFixed(5)+', '+(+S.meta.cfg_lng).toFixed(5):'—'}</div></div><div><label>${t('gps_rad')}<input type="number" min="20" value="${S.meta.cfg_rad||100}" onchange="setM('cfg_rad',+this.value)" style="width:90px"></label></div><div><button class="btn p" onclick="setGps()">${t('gps_set')}</button></div></div><b>⏰ ${t('sh_h')}</b>${sh}<div class="fields"><div><label>${t('grace')}<input type="number" min="0" value="${cfgG()}" onchange="setM('cfg_grace',+this.value)"></label></div><div><label>${t('mat')}<input id="m_code" dir="ltr"></label></div><div><button class="btn" onclick="manual()">${t('punch')}</button></div></div></details>`};
+let dS=1;const goD=n=>{dS=n;render()};
+vDecl=function(){const k=mk(),n=new Date(),fd=d=>fdate(ld(d)),per=S.meta.cfg_per||'m',qe=Math.floor(n.getMonth()/3)*3+2,due=per==='q'?new Date(n.getFullYear(),qe+2,0):new Date(n.getFullYear(),n.getMonth()+2,0),end=ld(new Date(n.getFullYear(),n.getMonth()+1,0)),E=S.emps,y=n.getFullYear();
+ const C=E.map(e=>{const s=slip(e);return{e,s,dw:workdays(k+'-01',end)-s.ab}}),T=C.reduce((a,x)=>({g:a.g+x.s.gr,c:a.c+x.s.cnas,r:a.r+x.s.er,i:a.i+x.s.irg}),{g:0,c:0,r:0,i:0}),sug=E.length>=10?'m':'q';
+ const tick=(id,ic,lab,amt,d)=>`<div class="rem"><span class="ic">${ic}</span><div style="flex:1"><b>${lab}</b><div class="tag">${fmt(amt)} DA · ${t('due')} ${fd(d)}</div></div>${S.meta[k+'_d_'+id]?`<span class="pill">✓ ${t('declared')}</span>`:`<button class="btn p" onclick="setM('${k}_d_${id}',1)">${t('markDecl')}</button>`}</div>`;
+ const portal=`<a class="btn p" href="https://teledeclaration.cnas.dz" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;text-decoration:none;margin:12px 0">🔗 ${t('cnas_go')}</a>`;
+ let b='';
+ if(!E.length)b=`<div class="empty">${t('noEmp')}</div>`;
+ else if(dS===1)b=`<div class="scroll"><table><thead><tr><th>${t('emp')}</th><th>${t('cnasNo')}</th><th></th></tr></thead><tbody>${C.map(({e})=>{const ok=cnasOk(e.cnasNo),a=S.meta['aff_'+e.id];return `<tr><td>${av(e.name)}${esc(e.name)}</td><td><input dir="ltr" inputmode="numeric" value="${esc(e.cnasNo||'')}" style="min-width:150px" onchange="setCnas(${e.id},this.value)"></td><td>${a?`<span class="pill">✓ ${t('affDone')}${+a>1e9?' · '+fdate(+a):''}</span>`:`<button class="btn p" ${ok?'':'disabled'} onclick="setM('aff_${e.id}',Date.now())">${ok?t('affDo'):t('affNo')}</button>`}</td></tr>`}).join('')}</tbody></table></div>${portal}`;
+ else if(dS===2)b=`<div class="fields"><div><label>${t('per')}<select onchange="setM('cfg_per',this.value)"><option value="m" ${per==='m'?'selected':''}>${t('monthly')}</option><option value="q" ${per==='q'?'selected':''}>${t('quarterly')}</option></select></label></div></div><p class="note">${t('per_rule').replace('%',E.length)}${per!==sug?` <button class="btn" onclick="setM('cfg_per','${sug}')">${t('per_apply')}</button>`:''}</p><div class="scroll"><table><thead><tr><th>${t('emp')}</th><th class="r">${t('daysW')}</th><th class="r">${t('subj')}</th><th class="r">${t('cEmp')}</th><th class="r">${t('cEr')}</th></tr></thead><tbody>${C.map(x=>`<tr><td>${av(x.e.name)}${esc(x.e.name)}</td><td class="r">${x.dw}</td><td class="r">${fmt(x.s.gr)}</td><td class="r">${fmt(x.s.cnas)}</td><td class="r">${fmt(x.s.er)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">${t('total')}</td><td class="r">${fmt(T.g)}</td><td class="r">${fmt(T.c)}</td><td class="r">${fmt(T.r)}</td></tr></tfoot></table></div><p><button class="btn" onclick="copyDecl()">${t('copyDecl')}</button></p>${portal}${rcpt('dac_'+k,'DAC '+k)}`;
+ else if(dS===3)b=payBlk(k,'c','🏛️','CNAS',t('pay_cnas'),T.c+T.r,fd(due),'https://teledeclaration.cnas.dz',t('cnas_go'))+payBlk(k,'i','🧾','IRG · G50',t('pay_irg'),T.i,fd(new Date(y,n.getMonth()+1,20)),'https://jibayatic.mf.gov.dz',t('jib_go'));
+ else b=vDas().replace(/<p>(<span class="pill" style="margin:2px">[^<]*<\/span>)+<\/p>/,'')+rcpt('dasr_'+y,'DAS '+y);
+ return `<h2>${t('decl_h')}</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${[1,2,3,4].map(i=>`<button class="btn ${dS===i?'p':''}" onclick="goD(${i})">${i} · ${t('ds'+i)}</button>`).join('')}</div><div class="rem"><span class="ic">💡</span><div style="flex:1">${t('g'+dS)}</div></div>${b}<p style="display:flex;justify-content:space-between;margin-top:14px">${dS>1?`<button class="btn" onclick="goD(${dS-1})">${t('g_prev')}</button>`:'<span></span>'}${dS<4?`<button class="btn p" onclick="goD(${dS+1})">${t('g_next')}</button>`:''}</p>`};
+
+/* ===== v8 : étape Paiement : CNAS vs impôts (Jibayatic), « Payé » + n° de reçu + date ===== */
+L3({pay_cnas:['Se règle à la CNAS (sécurité sociale)','يُسدَّد لـ CNAS (الضمان الاجتماعي)','Paid to CNAS (social security)'],pay_irg:['Se déclare et se paie aux impôts (portail Jibayatic ou recette des impôts), pas à la CNAS','يُصرَّح ويُسدَّد لدى إدارة الضرائب (بوابة Jibayatic أو قباضة الضرائب) وليس لدى CNAS','Declared and paid to the tax administration (Jibayatic portal or tax office), not to CNAS'],jib_go:['Ouvrir Jibayatic (impôts)','فتح Jibayatic (الضرائب)','Open Jibayatic (taxes)'],paid_do:['Payé','تم الدفع','Paid'],rcpt_no:['N° du reçu de paiement','رقم وصل التسديد','Payment receipt no.'],
+g3:['La déclaration (DAC) est déjà faite. Ici, vous payez : la CNAS pour les cotisations, les impôts pour la G50 (avant le 20). Après paiement, notez le n° du reçu et la date, puis cliquez « Payé ».','التصريح (DAC) تم في الخطوة السابقة. هنا تسدّد: CNAS للاشتراكات، وإدارة الضرائب لـ G50 (قبل يوم 20). بعد الدفع سجّل رقم الوصل والتاريخ ثم اضغط «تم الدفع».','The declaration (DAC) is already done. Here you pay: CNAS for contributions, the tax office for the G50 (before the 20th). After paying, note the receipt no. and date, then click “Paid”.']});
+const payBlk=(k,id,ic,lab,sub,amt,due,url,btn)=>{const p=S.meta[k+'_pay_'+id];return `<div class="card" style="padding:12px;margin-bottom:12px"><div class="rem" style="margin:0 0 8px"><span class="ic">${ic}</span><div style="flex:1"><b>${lab}</b><div class="tag">${sub}</div><div class="tag">${fmt(amt)} DA · ${t('due')} ${due}</div></div>${p?`<span class="pill">✓ ${t('paid_ok')}</span>`:''}</div><a class="btn" href="${url}" target="_blank" rel="noopener" style="display:block;text-align:center;padding:10px;text-decoration:none;margin-bottom:8px">🔗 ${btn}</a><div class="fields"><div><input dir="ltr" placeholder="${t('rcpt_no')}" value="${esc(S.meta[k+'_pay_'+id+'_n']||'')}" onchange="setM('${k}_pay_${id}_n',this.value)"></div><div><input type="date" value="${S.meta[k+'_pay_'+id+'_d']||''}" onchange="setM('${k}_pay_${id}_d',this.value)"></div></div>${p?'':`<button class="btn p" onclick="setM('${k}_pay_${id}',Date.now())">${t('paid_do')}</button>`}</div>`};
+L3({paid_ok:['Payé','تم الدفع','Paid']});
+
+load();S.att=S.att||[];S.meta=S.meta||{};render();splash();initDb().then(initDb2);initInst();
+</script>
+</body>
+</html>
